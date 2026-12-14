@@ -1011,10 +1011,10 @@ def cmd_variant(a):
     vid = f"{a.base}+{me}-{a.slug}.1"
     path = root / "components" / a.component / "variants.toml"
     text = path.read_text() if path.exists() else ""
-    paths = ", ".join(json.dumps(p) for p in (a.paths or []))
+    paths = ", ".join(json.dumps(p, ensure_ascii=False) for p in (a.paths or []))
     text += (f'\n[[variant]]\nid = "{vid}"\nbase = "{a.base}"\nauthor = "{me}"\nstatus = "trial"\n'
-             f'created = "{today()}"\npaths = [{paths}]\nentry = {json.dumps(a.entry or "")}\n'
-             f'reason = {json.dumps(a.reason or "")}\n')
+             f'created = "{today()}"\npaths = [{paths}]\nentry = {json.dumps(a.entry or "", ensure_ascii=False)}\n'
+             f'reason = {json.dumps(a.reason or "", ensure_ascii=False)}\n')
     path.write_text(text)
     cmd_render(a)
     print(f"registered {vid} in components/{a.component}/variants.toml")
