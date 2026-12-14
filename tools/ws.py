@@ -885,6 +885,11 @@ def cmd_sync(a):
     for ref in git(ws.hub, "for-each-ref", "--format=%(refname:short)", "refs/heads/land").split():
         git(ws.work, "checkout", "-q", "-B", "main", "origin/main")
         old = git(ws.work, "rev-parse", "HEAD").strip()
+        if run(["git", "-C", str(ws.work), "merge-base", "--is-ancestor", f"origin/{ref}", "HEAD"],
+               check=False).returncode == 0:  # landed before: only clean up
+            git(ws.hub, "update-ref", "-d", f"refs/heads/{ref}")
+            run(["git", "-C", str(ws.hub), "push", "-q", ws.github, f":refs/heads/{ref}"], check=False)
+            continue
         m = run(["git", "-C", str(ws.work), "merge", "--no-ff", "-q", "-m", f"Land {ref} (ws sync)",
                  f"origin/{ref}"], check=False)
         if m.returncode != 0:
