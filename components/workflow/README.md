@@ -65,6 +65,8 @@ last_reviewed: 2026-11-30
 <!-- ws:used-by -->
 | 실험 | 쓰는 버전 | 상태 |
 |---|---|---|
+| [2026-12-14-maintable-rescore-pinned](../../experiments/2026-12-14-maintable-rescore-pinned/README.md) | `wf-1` | planned |
+| [2026-12-14-maintable-rescore](../../experiments/2026-12-14-maintable-rescore/README.md) | `wf-1` | planned |
 | [2026-11-30-qwen38-baseline](../../experiments/2026-11-30-qwen38-baseline/README.md) | `wf-1` | concluded |
 | [2026-11-26-harness-x-model](../../experiments/2026-11-26-harness-x-model/README.md) | `wf-1` | planned |
 <!-- /ws:used-by -->

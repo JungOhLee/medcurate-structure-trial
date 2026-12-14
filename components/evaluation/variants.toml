@@ -11,4 +11,4 @@ status = "trial"
 created = "2026-12-14"
 paths = ["src/medcurate/evaluation/", "bin/evaluate", "slurm/evaluate_tables.sbatch", "docs/table_evaluation.md", "src/medcurate/templates/table_evaluation.html", "tests/test_table_*.py"]
 entry = "bin/evaluate"
-reason = "\ud45c \ub2e8\uc704 \ud3c9\uac00 \ucd94\uac00: \uc5d0\uc774\uc804\ud2b8 \uc5f4\uc744 gold \ubcc0\uc218\uc5d0 \ub9de\ucd94\uace0 \uac12\uae4c\uc9c0 \ucc44\uc810 (PR #16)"
+reason = "표 단위 평가 추가: 에이전트 열을 gold 변수에 맞추고 값까지 채점 (PR #16)"

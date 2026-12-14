@@ -1,0 +1,6 @@
+# Rescore: no GPU. Saved runs of the input experiment, scored with each evaluation version.
+kind = "rescore"
+inputs = ["2026-11-30-qwen38-baseline"]
+
+[matrix]
+evaluation = ["ev-1", "ev-1+jayg996-maintable.1"]

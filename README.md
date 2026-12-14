@@ -24,6 +24,8 @@
 <!-- ws:experiments -->
 | 실험 | 질문 | 담당 | 종류 | 상태 |
 |---|---|---|---|---|
+| [2026-12-14-maintable-rescore-pinned](experiments/2026-12-14-maintable-rescore-pinned/README.md) | 표 단위 평가를 더하면 환자 단위 채점에서 보이지 않던 실패가 보이나? | 종권 | rescore | planned |
+| [2026-12-14-maintable-rescore](experiments/2026-12-14-maintable-rescore/README.md) | 표 단위 평가를 더하면 환자 단위 채점에서 보이지 않던 실패가 보이나? | 종권 | rescore | planned |
 | [2026-11-30-qwen38-baseline](experiments/2026-11-30-qwen38-baseline/README.md) | Qwen3.8-27B에서 harness마다 vanilla 기본 설정의 결과는 어떻고, 데이터 설명과 subagents를 바꾸면 달라지나? | 현준 | run | concluded |
 | [2026-11-26-harness-x-model](experiments/2026-11-26-harness-x-model/README.md) | 같은 workflow(vanilla)에서 harness와 로컬 모델에 따라 큐레이션 결과와 실패 양상이 어떻게 달라지나? | 현준 | run | planned |
 <!-- /ws:experiments -->

@@ -54,6 +54,8 @@ last_reviewed: 2026-12-14
 <!-- ws:used-by -->
 | 실험 | 쓰는 버전 | 상태 |
 |---|---|---|
+| [2026-12-14-maintable-rescore-pinned](../../experiments/2026-12-14-maintable-rescore-pinned/README.md) | `ev-1`, `candidate/jayg996/evaluation/maintable@163903a65508` | planned |
+| [2026-12-14-maintable-rescore](../../experiments/2026-12-14-maintable-rescore/README.md) | `ev-1`, `ev-1+jayg996-maintable.1` | planned |
 | [2026-11-30-qwen38-baseline](../../experiments/2026-11-30-qwen38-baseline/README.md) | `ev-1` | concluded |
 | [2026-11-26-harness-x-model](../../experiments/2026-11-26-harness-x-model/README.md) | `ev-1` | planned |
 <!-- /ws:used-by -->
