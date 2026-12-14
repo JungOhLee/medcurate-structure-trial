@@ -6,8 +6,10 @@
 <!-- ws:cards -->
 | 실험 | 담당 | 종류 | 상태 | base epoch |
 |---|---|---|---|---|
-| [2026-12-14-maintable-rescore-pinned](2026-12-14-maintable-rescore-pinned/README.md) | 종권 | rescore | planned | base-2026-11-30 |
-| [2026-12-14-maintable-rescore](2026-12-14-maintable-rescore/README.md) | 종권 | rescore | planned | base-2026-11-30 |
+| [2026-12-14-maintable-rescore-pinned](2026-12-14-maintable-rescore-pinned/README.md) | 종권 | rescore | dropped | base-2026-11-30 |
+| [2026-12-14-maintable-rescore](2026-12-14-maintable-rescore/README.md) | 종권 | rescore | concluded | base-2026-11-30 |
+| [2026-12-13-temperature](2026-12-13-temperature/README.md) | 현준 | run | planned | base-2026-12-13 |
+| [2026-12-13-gradual](2026-12-13-gradual/README.md) | 현준 | run | active | base-2026-12-13 |
 | [2026-11-30-qwen38-baseline](2026-11-30-qwen38-baseline/README.md) | 현준 | run | concluded | base-2026-11-30 |
 | [2026-11-26-harness-x-model](2026-11-26-harness-x-model/README.md) | 현준 | run | planned | base-2026-12-13 |
 <!-- /ws:cards -->
@@ -22,7 +24,6 @@
 - `experiments/baseline.env`
 - `experiments/common.env`
 - `experiments/smoke.toml`
-- `experiments/temperature.toml`
 <!-- /ws:legacy -->
 
 ---
