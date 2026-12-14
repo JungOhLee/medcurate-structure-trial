@@ -449,6 +449,31 @@ def generated_findings(tree: Tree) -> list[Finding]:
     return out
 
 
+ID_RE = re.compile(r"\b(sk|wf|ev)-([DP])\d+\b")
+ID_HOME = {"sk": "skeleton", "wf": "workflow", "ev": "evaluation"}
+
+
+def id_findings(tree: Tree) -> list[Finding]:
+    """Pages and cards cite decisions as [sk-D6] and proposals as [wf-P1]; each id must exist where it points."""
+    defined = set()
+    for cid in ID_HOME.values():
+        for line in (tree.read(f"components/{cid}/decisions.md") or "").splitlines():
+            m = re.match(r"- \d{4}-\d{2}-\d{2} \[((?:sk|wf|ev)-D\d+)\]", line)
+            if m:
+                defined.add(m.group(1))
+        for line in (tree.read(f"components/{cid}/proposals/README.md") or "").splitlines():
+            m = re.match(r"\|\s*((?:sk|wf|ev)-P\d+)\s*\|", line)
+            if m:
+                defined.add(m.group(1))
+    out = []
+    pages = [f for f in tree.files() if re.fullmatch(r"(components/[^/]+|experiments/[^/]+)/README\.md", f)]
+    for f in pages:
+        missing = sorted({m.group(0) for m in ID_RE.finditer(tree.read(f) or "")} - defined)
+        if missing:
+            out.append(Finding("warn", "decision-id", f"{f}: {', '.join(missing)}가 decisions.md나 proposals/README.md에 없음"))
+    return out
+
+
 def check_push(repo, old, new, ref, ws=None) -> list[Finding]:
     findings = []
     if ref.startswith("refs/heads/candidate/") and old != ZERO:
@@ -468,7 +493,7 @@ def check_push(repo, old, new, ref, ws=None) -> list[Finding]:
         findings += ownership_findings(repo, commits, model_new)
         findings += version_findings(repo, old, new, model_old, model_new)
         findings += variant_findings(model_old, model_new, ws)
-        findings += generated_findings(Tree(repo, new))
+        findings += generated_findings(Tree(repo, new)) + id_findings(Tree(repo, new))
     else:
         for c in commits:
             author = git(repo, "log", "-1", "--format=%an", c).strip()
