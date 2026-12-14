@@ -368,7 +368,8 @@ def own_variants_only(repo, c, path, who) -> bool:
     old = {v["id"]: v for v in tomllib.loads(show(repo, f"{c}^:{path}") or "").get("variant", [])}
     new = {v["id"]: v for v in tomllib.loads(show(repo, f"{c}:{path}") or "").get("variant", [])}
     touched = [i for i in old.keys() | new.keys() if old.get(i) != new.get(i)]
-    return bool(touched) and all((new.get(i) or old.get(i)).get("author") == who for i in touched)
+    # no entry changed in meaning (comments or formatting only), or only the author's own entries changed
+    return all((new.get(i) or old.get(i)).get("author") == who for i in touched)
 
 
 def ownership_findings(repo, commits, model: Model) -> list[Finding]:
