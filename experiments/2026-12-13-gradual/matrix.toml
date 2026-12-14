@@ -1,0 +1,11 @@
+# trial: 현준 로컬 브랜치 feat/gradual_workflow_output(23d9efa)의 experiments/gradual.toml을 cell 구성만 옮겨 적은 것입니다.
+# 원본이 아니고, gradual · gradual_files workflow 설정이 이 저장소에 없으므로 이 파일로는 제출할 수 없습니다.
+task = "icc_recurrence"
+model = "qwen38_27b"
+repeats = 3
+sbatch_time = "22:00:00"
+# sampling: 서버 기본값 (Round 1과 같게). base-2026-12-13의 temperature 0을 따르지 않음.
+
+[matrix]
+workflow = ["gradual", "gradual_files"]
+harness = ["claude_code", "codex", "opencode"]
