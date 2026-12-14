@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>최종 표 평가</title>
+<style>
+:root {
+  --bg:#f3f5f7; --card:#fff; --ink:#132e42; --muted:#506777; --line:#d9e2e7; --teal:#006e67;
+  --green:#17877e; --mint:#e4f4f0; --blue:#305caa; --rust:#a43f19; --sand:#fff1e5; --soft:#edf3f6;
+}
+* {box-sizing:border-box}
+html {scroll-behavior:smooth; scroll-padding-top:82px}
+body {margin:0; color:var(--ink); background:var(--bg); font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","NanumBarunGothic",sans-serif; word-break:keep-all; overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+header {position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--line)}
+.wrap {width:min(1200px,94%); margin:auto}
+header .wrap,nav,.heading,.barline,.toggle,.legend,.facts,.brand,.options {display:flex; align-items:center; gap:14px}
+header .wrap,.heading,.barline {justify-content:space-between}
+header .wrap {min-height:60px}
+#matrix .scroll{margin-top:16px}
+#method .lists{margin:18px 0}
+#method .finding {padding:17px; background:#f7fbfb}
+.brand {font-weight:800; letter-spacing:.07em; font-size:12px; white-space:nowrap; gap:10px}
+.brand i {display:grid; grid-template-columns:repeat(3,6px); grid-template-rows:repeat(3,6px); gap:2px}
+.brand i b {background:var(--teal); border-radius:1px}
+.brand i b:nth-child(3n+2) {background:#5fafa1}
+.brand i b:nth-child(3),.brand i b:nth-child(7){background:#b2d9d1}
+nav {gap:25px; font-size:14px; overflow:auto; white-space:nowrap; word-break:normal}
+a {color:var(--muted); text-decoration:none}
+a:hover, a:focus-visible,summary:hover {color:var(--teal); text-decoration:underline}
+:focus-visible {outline:3px solid #1678d7; outline-offset:2px}
+main {padding-bottom:28px}
+section {margin-top:28px}
+.hero {border-radius:18px; background:#113345; padding:32px 38px; color:white; margin-top:24px}
+h1,h2,h3,p {margin:0}
+h1 {font-size:clamp(25px,3.2vw,41px); font-weight:780; line-height:1.32; letter-spacing:-.044em; margin:10px 0}
+h2 {font-size:23px; letter-spacing:-.025em; line-height:1.4}
+h3 {font-size:17px; line-height:1.4}
+.kicker,.eyebrow {font-size:12px; letter-spacing:.095em; color:var(--teal); font-weight:750}
+.kicker {color:#93e3d4}
+.hero p {max-width:950px; color:#daebef; font-size:16px}
+.facts {border-top:1px solid #ffffff30; padding-top:18px; margin-top:22px; flex-wrap:wrap; gap:10px 36px; color:#c3dbe1; font-size:14px}
+.facts b {color:white; font-size:18px; margin-left:5px}
+.lead {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:14px}
+.card,.box,.finding {background:var(--card); border:1px solid var(--line); border-radius:14px; padding:23px; min-width:0}
+.card:first-child {border-color:#80c9b9; background:#eefbf7}
+.card small {font-weight:650; color:var(--muted); font-size:14px}
+.metric {font-size:clamp(28px,3vw,42px); line-height:1.2; font-weight:770; letter-spacing:-.025em; margin:6px 0}
+.card:first-child .metric,.teal {color:var(--teal)}
+.muted,.note,.card p,.finding p {color:var(--muted); font-size:14px}
+.note {margin-top:10px; max-width:1030px}
+.heading {margin:0 0 14px; flex-wrap:wrap}
+.heading .note {margin-top:5px}
+.findings {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr)); gap:14px; margin-top:14px}
+.finding p {margin-top:8px}
+.finding h3 {color:var(--teal)}
+.finding:first-child {border-left:4px solid var(--green)}
+.box {padding:24px; margin-top:16px}
+.pill {display:inline-block; font-size:12px; color:var(--teal); background:var(--mint); padding:3px 9px; border-radius:7px; font-weight:650; white-space:nowrap}
+.pill.warn {background:var(--sand); color:var(--rust)}
+.pill.off {background:var(--soft); color:var(--muted)}
+button, select {font:inherit; cursor:pointer; color:var(--ink); background:white; border:1px solid var(--line); padding:7px 12px; border-radius:8px; font-size:14px}
+button:hover {background:var(--soft)}
+button.jump {font-weight:650; color:var(--teal); border:none; border-radius:0; padding:0; background:transparent}
+button.jump:hover {text-decoration:underline}
+button.jump:after {content:" ↘"; font-weight:400; font-size:.9em}
+tr.combined td {font-weight:700; background:#f0f6f6}
+#compare .heading .options {margin-left:auto}
+.toggle {background:var(--soft); padding:4px; gap:0; border-radius:11px}
+.toggle button {border:0; background:transparent; color:var(--muted); font-weight:700; padding:7px 13px}
+.toggle [aria-pressed=true] {background:var(--teal); color:white}
+.options {flex-wrap:wrap; gap:8px}
+.options label {color:var(--muted); font-size:13px}
+select {max-width:100%; text-overflow:ellipsis}
+.scroll {overflow-x:auto; margin:12px 0 0; border-radius:7px; border:1px solid var(--line)}
+table {border-collapse:separate; border-spacing:0; width:100%; text-align:right; font-size:14px; line-height:1.45; white-space:nowrap}
+th,td {border-bottom:1px solid #e3eaee; padding:11px 13px}
+td:first-child,th:first-child {text-align:left; position:sticky; left:0; z-index:1; background:var(--card); font-weight:650}
+thead th,thead th:first-child {font-size:13px; font-weight:650; color:var(--muted); background:var(--soft)}
+tr:last-child td {border-bottom:0}
+tr:hover td {background:#f5fbfa}
+tr.group td {font-weight:700; color:#184c56; background:#e5f1f1; text-align:left; padding:10px 13px}
+td.em {font-weight:780; color:var(--teal); background:#f1faf7}
+tr.invalid td {color:var(--rust)}
+.matrix td:not(:first-child),.matrix th:not(:first-child){text-align:center}
+.matrix .pill {margin:2px}
+.mini {display:inline-block; vertical-align:middle; width:60px; height:7px; background:#e1e8ec; border-radius:10px; overflow:hidden; margin-right:7px}
+.mini i {display:block; height:100%; background:var(--green)}
+#scope {margin-top:30px; border-top:1px solid #c7d5da; padding-top:22px}
+#tabs {display:flex; gap:8px; flex-wrap:wrap}
+#tabs button {font-weight:630; border-radius:9px}
+#tabs [aria-pressed=true] {background:#123e52; color:white; border-color:#123e52}
+.barline {margin:16px 0 8px; flex-wrap:wrap}
+.barline strong {font-size:16px}
+.stack {display:flex; border-radius:7px; overflow:hidden; height:31px; background:#eff2f4}
+.stack span {display:flex; justify-content:center; align-items:center; font-size:13px; font-weight:700; white-space:nowrap}
+.legend {flex-wrap:wrap; margin-top:8px; gap:5px 18px; font-size:13px; color:var(--muted)}
+.legend i {display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px}
+.l0 {background:#087b70; color:white}
+.l1 {background:#e39957; color:#3c2815}
+.l2 {background:#b3cfe0; color:#1d3949}
+.l3 {background:#496c88; color:white}
+.split {display:grid; grid-template-columns:1.1fr 1fr; gap:16px}
+.split .box {margin-top:16px}
+.lists {padding-left:20px; margin-bottom:0; margin-top:10px; color:var(--muted)}
+.lists li+li {margin-top:7px}
+dl {margin:8px 0 0}
+dl > div {display:flex; align-items:center; justify-content:space-between; padding:9px 0; border-bottom:1px solid var(--line); gap:12px}
+dd {margin:0; font-weight:720; text-align:right}
+dt {color:var(--muted)}
+details {border-top:1px solid var(--line); padding:12px 0}
+details:first-of-type{margin-top:12px}
+summary {cursor:pointer; font-weight:650}
+details p {margin-top:8px; color:var(--muted); max-width:950px}
+footer {color:var(--muted); text-align:center; margin:28px 0 0; font-size:13px}
+.empty {padding:20px 0; color:var(--rust)}
+[hidden]{display:none!important}
+@media(max-width:880px){
+  .split{grid-template-columns:1fr; gap:0}
+  .lead{grid-template-columns:1fr 1fr}
+  header .wrap{display:block; padding:10px 0}
+  nav{margin-top:6px; gap:20px; font-size:13px}
+  .hero,.box,.card,.finding{padding:18px}
+  .hero p{font-size:14px}
+  .facts {gap:6px 18px}
+  h2{font-size:20px}
+  .options {width:100%}
+  html{scroll-padding-top:100px}
+}
+@media(max-width:520px){
+  nav {justify-content:space-between; gap:9px}
+  nav span {display:none}
+  .scroll td:first-child,.scroll th:first-child{white-space:normal; min-width:88px; max-width:144px}
+  section {margin-top:22px}
+  .lead,.findings{gap:9px}
+  .card,.box,.finding{padding:14px}
+  .card small,.card p,.note{font-size:13px}
+  th,td{padding:9px}
+  .options select{width:100%}
+  #tabs button{font-size:13px; padding:7px 9px}
+  .metric{font-size:27px}
+  .mini{width:36px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{
+  @page{size:A4 landscape; margin:10mm}
+  body{background:white; font-size:12px; print-color-adjust:exact; -webkit-print-color-adjust:exact}
+  header,.toggle,.options,#tabs,footer{display:none}
+  .wrap{width:100%}
+  .hero,.card,.box,.finding{padding:14px}
+  .scroll{overflow:visible}
+  td,th,thead th,thead th:first-child{font-size:10px; padding:6px}
+  .pill{font-size:10px}
+  .hero,.card,.finding,.stack,tr,.split{break-inside:avoid}
+  .box{break-inside:auto}
+  .mini,button.jump:after{display:none}
+  .finding{padding:11px}
+  .findings{display:grid;grid-template-columns:repeat(3,1fr)}
+  h1{font-size:26px}
+  h2{font-size:18px}
+  .metric{font-size:26px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>TABLE EVALUATION</div>
+  <nav aria-label="보고서 이동"><a href="#overview">요약</a><a href="#compare">조건<span> 비교</span></a><a href="#scope">오류<span> 분해</span></a><a href="#variables">변수<span>별 결과</span></a><a href="#episodes">반복<span>별 결과</span></a><a href="#method">평가 방법</a></nav>
+</div></header>
+<main class="wrap">
+<noscript>이 오프라인 보고서는 내장된 JavaScript로 집계표를 표시합니다. 브라우저에서 JavaScript를 허용해 주세요.</noscript>
+<section id="overview">
+  <div class="hero"><div id="stamp" class="kicker"></div><h1 id="title"></h1><p id="subtitle"></p><div class="facts" id="facts"></div></div>
+  <div id="lead" class="lead"></div>
+  <p class="note" id="leadNote"></p>
+  <div class="findings" id="findings"></div>
+</section>
+<section class="box" id="matrix" hidden></section>
+<section id="compare" class="box">
+  <div class="heading"><div><div class="eyebrow">01 &nbsp; COMPARISON</div><h2>실험 조건별 평균</h2></div>
+    <div class="options"><label for="dimension">비교 지표</label><select id="dimension">
+      <option value="summary">대표 지표</option><option value="cells">셀과 값</option>
+      <option value="columns">열 대응</option><option value="rows">환자 선정</option>
+    </select></div>
+    <div class="toggle" id="mode" role="group" aria-label="비교할 평균">
+      <button aria-pressed="true">실패 포함</button><button aria-pressed="false">유효 제출만</button>
+    </div>
+  </div>
+  <p class="muted" id="meanNote"></p><div class="scroll" id="comparison"></div>
+  <p class="note">조건 이름을 누르면 해당 결과의 오류 분해로 이동합니다. 표준편차는 반복이 두 번 이상일 때만 표시합니다. ‘–’는 계산할 자료가 없다는 뜻입니다. 넓은 표는 좌우로 스크롤할 수 있습니다.</p>
+</section>
+<section id="scope">
+  <div class="heading"><div><div class="eyebrow">02 &nbsp; DIAGNOSTICS</div><h2>어디에서 점수를 잃었나</h2></div></div>
+  <div id="tabs" role="group" aria-label="분석할 실험군"></div>
+  <div class="heading" style="margin-top:12px"><p id="selNote" class="muted"></p>
+    <div class="options"><label for="group">세부 조건</label><select id="group"></select></div>
+  </div>
+  <div id="loss" class="box"></div>
+  <div id="support" class="split"></div>
+</section>
+<section id="variables" class="box">
+  <div class="heading"><div><div class="eyebrow">03 &nbsp; VARIABLES</div><h2>변수별로 본 열 대응과 값 일치</h2></div>
+    <div class="options"><label for="order">정렬</label><select id="order">
+      <option value="index">GT 순서</option><option value="matched">대응 횟수 낮은 순</option>
+      <option value="recall">전체 셀 재현율 낮은 순</option><option value="observed">관측값 일치율 높은 순</option>
+    </select></div>
+  </div>
+  <p id="varScope" class="muted"></p><div class="scroll" id="fieldTable"></div>
+  <p class="note">대응한 반복의 겹친 환자·변수 셀을 합산합니다. 관측값 일치율의 분모는 겹친 셀 중 GT에 값이 있는 셀입니다. 전체 셀 재현율은 선택한 유효 제출마다 모든 GT 환자를 분모에 포함합니다.</p>
+</section>
+<section id="episodes" class="box">
+  <div class="eyebrow">04 &nbsp; REPEATS</div><h2>반복별 점수와 환자 판정</h2>
+  <p id="epScope" class="note"></p><div class="scroll" id="epTable"></div>
+  <p class="note">실패한 반복은 모든 평가 지표를 0으로 집계합니다. 비교할 수 없는 실제 건수는 ‘–’로 표시합니다. TP·FP·FN·TN은 각각 올바른 포함, 잘못 포함, 잘못 제외, 올바른 제외 환자 수입니다.</p>
+</section>
+<section id="method" class="box">
+  <div class="eyebrow">05 &nbsp; PROTOCOL</div><h2>평가 절차와 해석 범위</h2>
+  <div id="audit" class="findings"></div>
+  <ul class="lists" id="notes"></ul>
+  <details open><summary>대표 지표와 분모</summary>
+    <p>환자 ID를 제외하고, 정확히 일치하는 셀 수의 두 배를 양쪽 표의 전체 셀 수 합으로 나누면 Table F1입니다. 제출 표의 모든 셀을 분모로 쓰면 Precision, GT의 모든 셀을 분모로 쓰면 Recall입니다. 빈칸끼리의 일치는 정답에 포함합니다.</p>
+    <p>행에서는 올바른 포함 환자 수, 열에서는 일대일로 연결한 쌍 수를 셉니다. 각각 제출 수로 나누면 Precision, GT 수로 나누면 Recall입니다. 각 반복에서 Table Recall은 행 Recall × 열 Recall × 겹친 셀의 값 정확도입니다. Precision도 같은 방식으로 분해됩니다. 조건별 점수는 반복별 점수의 산술평균입니다.</p>
+  </details>
+  <details><summary>후보 환자와 제출 표 검사</summary>
+    <p>후보 목록 전체에서 GT에 포함된 환자를 양성으로 봅니다. 제출 표에 행이 있으면 포함입니다. ID 앞뒤 공백과 정수형 소수점 표기를 정리합니다. 파일 누락, 읽기 실패, ID 열 누락·모호성, 중복·공백·후보 밖 ID, 헤더 오류와 행 너비 오류는 제출 실패입니다. GT나 평가자 자체의 오류는 채점을 중단합니다.</p>
+  </details>
+  <details><summary>일대일 열 대응과 정규화</summary>
+    <p>열 이름, 정의와 값 요약으로 열을 최대 한 개씩 연결합니다. 짝이 없는 제출 열도 정밀도의 분모에 포함됩니다. 원문의 범주 변환 → 공백·대소문자·숫자·연월일·예/아니오 표기 통일 → 수치 단위 변환 순서로 비교합니다. 반올림이나 허용 오차는 없습니다. 빈칸, 0, unknown은 구별합니다. 범주 변환이 원래 GT 목록 안에 있던 코드를 목록 밖으로 바꾸면 그 항목을 적용하지 않습니다.</p>
+  </details>
+  <details><summary>행 MCC와 보조 진단</summary>
+    <p>MCC = (TP × TN − FP × FN) / √((TP + FP)(TP + FN)(TN + FP)(TN + FN)). 반복 점수의 분모가 0이면 0으로 둡니다. 모두 포함하는 경우의 MCC는 0입니다. 값 채움 F1은 양쪽에 값이 있고 일치한 수의 두 배를 양쪽 전체 비공백 셀 수의 합으로 나눈 값입니다.</p>
+  </details>
+</section>
+<footer>집계 결과 전용 · 오프라인 HTML · 환자별 행과 원문 값은 포함하지 않습니다.</footer>
+</main>
+<script id="data" type="application/json"><!--REPORT_DATA--></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const D = JSON.parse($("data").textContent);
+const {groups,sections,reference:ref} = D;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const fmt = (v,k=3) => Number.isFinite(v) ? v.toFixed(k) : "–";
+const pct = v => Number.isFinite(v) ? fmt(v*100,1)+"%" : "–";
+const num = v => Number.isFinite(v) ? v.toLocaleString("ko-KR") : "–";
+const sum = xs => xs.reduce((a,b)=>a+b,0);
+const avg = xs => xs.length ? sum(xs)/xs.length : null;
+const ratio = (a,b) => b ? a/b : null;
+const valid = runs => runs.filter(r=>r.valid);
+const runsOf = g => g.flatMap(i=>groups[i].runs);
+const metric = (runs,section,field) => avg(runs.map(r=>r[section][field]));
+const total = runsOf(groups.map((g,i)=>i));
+const first = runsOf(sections[0].groups);
+const pill = (name,mode="") => `<span class="pill ${mode}">${esc(name)}</span>`;
+const table = (head,rows,cls="") => `<table class="${cls}"><thead><tr>${head.map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${rows}</tbody></table>`;
+const bar = v => v == null ? "–" : `<span class="mini" aria-hidden="true"><i style="width:${100*v}%"></i></span>${fmt(v)}`;
+const line = (key,value) => `<div><dt>${esc(key)}</dt><dd>${esc(value)}</dd></div>`;
+const countLabel = data => `유효 ${valid(data).length}회 / 전체 ${data.length}회`;
+let section = 0, filter = -1, complete = false;
+function overview() {
+  document.title = D.title;
+  $("title").textContent = D.title;
+  $("subtitle").textContent = D.subtitle;
+  $("stamp").textContent = "RESEARCH  /  BASELINE" + (D.date ? "    ·    "+D.date : "");
+  $("facts").innerHTML = [
+    ["전체 후보", num(ref.population)+"명"],["GT 포함", num(ref.rows)+"명"],
+    ["연구 변수", num(ref.columns)+"개"],["표당 GT", num(ref.rows*ref.columns)+"셀"],
+    ["평가 대상", num(total.length)+"회"],["유효 제출", num(valid(total).length)+"회"],
+  ].map(([k,v])=>`<span>${k}<b>${v}</b></span>`).join("");
+  $("lead").innerHTML = [
+    ["Table F1", metric(first,"cells","f1"), "실패 포함 · 반복별 산술평균"],
+    ["Table Precision", metric(first,"cells","precision"), "제출한 전체 셀 기준"],
+    ["Table Recall", metric(first,"cells","recall"), "GT 전체 셀 기준"],
+    ["환자 선정 MCC", metric(first,"rows","mcc"), "모두 포함 시 "+fmt(ref.baseline.mcc)]
+  ].map(([title,number,hint])=>`<div class="card"><small>${title}</small><div class="metric">${fmt(number)}</div><p>${hint}</p></div>`).join("");
+  $("leadNote").textContent = `위 네 지표는 ‘${sections[0].title}’의 평균입니다. ${countLabel(first)}. 아래 필터를 바꿔도 이 요약은 유지됩니다.`;
+  $("findings").innerHTML = D.findings.map(f=>`<article class="finding"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></article>`).join("");
+  $("audit").innerHTML = D.audit.map(a=>`<article class="finding"><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></article>`).join("");
+  $("notes").innerHTML = D.notes.map(n=>`<li>${esc(n)}</li>`).join("");
+  if (D.matrix) {
+    const m = D.matrix;
+    $("matrix").hidden = false;
+    $("matrix").innerHTML = `<h2>${esc(m.title)}</h2><p class="note">${esc(m.note)}</p>`
+      + '<div class="scroll">' + table(m.headers, m.rows.map(([name,...items])=>`<tr><td>${esc(name)}</td>${items.map(obj=>`<td>${pill(obj.label,obj.kind==="off"?"off":obj.kind==="warn"?"warn":"")}</td>`).join("")}</tr>`).join(""),"matrix") + "</div>";
+  }
+}
+function compare() {
+  $("meanNote").textContent = complete
+    ? "입력 검사를 통과한 반복의 평균입니다. 한 번도 통과하지 못한 조건은 점수를 비워 둡니다."
+    : "실패한 제출은 0점입니다. 실행 기록이 없는 조합은 평균에서 제외합니다. P는 정밀도, R은 재현율입니다.";
+  const dim = $("dimension").value;
+  const [headline, sectionKey, cols] = {
+    summary: ["Table F1", "cells", [["표 P","cells","precision"],["표 R","cells","recall"],
+      ["열 F1","columns","f1"],["행 F1","rows","f1"],["행 MCC","rows","mcc"],["값 정확도","cells","value_accuracy"]]],
+    cells: ["Table F1", "cells", [["Table P","cells","precision"],["Table R","cells","recall"],
+      ["값 정확도","cells","value_accuracy"],["관측값 일치율","cells","observed_accuracy"],["값 채움 F1","cells","filled_f1"]]],
+    columns: ["열 F1", "columns", [["열 Precision","columns","precision"],["열 Recall","columns","recall"]]],
+    rows: ["행 F1", "rows", [["행 Precision","rows","precision"],["민감도","rows","recall"],
+      ["특이도","rows","specificity"],["MCC","rows","mcc"]]]
+  }[dim];
+  const headers = ["조건", "유효 / 전체", headline, "F1 표준편차", ...cols.map(c=>c[0])];
+  const rows = sections.map(s=>{
+    const title = `<tr class="group"><td colspan="${headers.length}">${esc(s.title)}</td></tr>`;
+    const entries = s.groups.map(i=>groups[i]);
+    if (entries.length > 1) entries.push({label:"반복 전체 평균",runs:runsOf(s.groups),aggregate:true});
+    return title + entries.map(g=>{
+      const ok = valid(g.runs), r = complete ? ok : g.runs;
+      const f = metric(r,sectionKey,"f1");
+      const sd = r.length>1 ? Math.sqrt(sum(r.map(x=>(x[sectionKey].f1-f)**2))/(r.length-1)) : null;
+      const nums = [sd,...cols.map(([,sec,key])=>metric(r,sec,key))];
+      const name = g.aggregate ? esc(g.label) :
+        '<button class="jump" data-group="'+groups.indexOf(g)+'">'+esc(g.label)+'</button>';
+      return `<tr class="${g.aggregate?"combined":""}"><td>${name}</td><td>${ok.length} / ${g.runs.length}</td><td class="em">${bar(f)}</td>`
+        + nums.map(n=>`<td>${fmt(n)}</td>`).join("")+"</tr>";
+    }).join("");
+  }).join("");
+  $("comparison").innerHTML = table(headers,rows);
+}
+function pressed(parent,index) {
+  Array.from($(parent).children).forEach((b,k)=>b.setAttribute("aria-pressed",String(k===index)));
+}
+function selectSection(index) {
+  section = index;
+  filter = -1;
+  pressed("tabs",index);
+  const s = sections[index];
+  $("group").innerHTML = '<option value="-1">모든 조건</option>'
+    + s.groups.map(i=>`<option value="${i}">${esc(groups[i].label)}</option>`).join("");
+  $("group").disabled = s.groups.length===1;
+  render();
+}
+function partition(ok, isGT) {
+  const denominator = isGT ? "gt":"agent";
+  const keys = isGT ? ["correct","wrong","missing_rows","missing_columns"] : ["correct","wrong","extra_rows","extra_columns"];
+  const names = isGT ? ["정답","값 오류","누락 환자","누락 열"] : ["정답","값 오류","과잉 환자","과잉 열"];
+  const shares = keys.map(k=>avg(ok.map(r=>ratio(r.cells[k],r.cells[denominator])??0)));
+  const description = names.map((n,i)=>n+" "+pct(shares[i]));
+  return `<div class="barline"><strong>${isGT?"GT 기준 · Table Recall":"제출 기준 · Table Precision"}</strong><span class="teal">정답 ${pct(shares[0])}</span></div>`
+    + `<div class="stack" role="img" aria-label="${description.join(", ")}">${shares.map((v,i)=>`<span class="l${i}" style="width:${v*100}%" title="${description[i]}">${v>=0.095?pct(v):""}</span>`).join("")}</div>`
+    + `<div class="legend">${description.map((name,i)=>`<span><i class="l${i}"></i>${name}</span>`).join("")}</div>`;
+}
+function losses(ok) {
+  if (!ok.length) {
+    $("loss").innerHTML = '<p class="empty">이 조건에는 유효한 제출이 없어 오류 분해와 변수별 정확도를 계산할 수 없습니다.</p>';
+    $("support").innerHTML = "";
+    return;
+  }
+  const cells = key=>sum(ok.map(r=>r.cells[key]));
+  $("loss").innerHTML = `<h3>유효 제출 ${ok.length}회의 셀 구성</h3>
+    <p class="note">각 제출 안에서 계산한 비율의 평균입니다. 환자가 빠지거나 추가된 경우 해당 행 전체를 먼저 세고, 양쪽에 있는 환자에서 열의 누락·과잉을 셉니다.</p>`
+    + partition(ok,true) + partition(ok,false)
+    + `<p class="note">평균 제출 열 ${fmt(metric(ok,"columns","agent"),1)}개 중 ${fmt(metric(ok,"columns","matched"),1)}개가 GT 열 ${ref.columns}개와 대응했습니다. 정규화 후 겹친 셀의 값 정확도는 평균 ${pct(metric(ok,"cells","value_accuracy"))}입니다.</p>`;
+  const metrics = ["precision","recall","specificity","mcc","f1"];
+  const row = (name,numbers)=>`<tr><td>${name}</td>${numbers.map(v=>`<td>${fmt(v)}</td>`).join("")}</tr>`;
+  $("support").innerHTML = '<div class="box"><h3>환자를 모두 포함했을 때와 비교</h3><div class="scroll">'
+    + table(["대상","행 P","민감도","특이도","MCC","행 F1"],row("모두 포함",metrics.map(k=>ref.baseline[k]))+row("유효 평균",metrics.map(k=>metric(ok,"rows",k))))
+    + `</div><p class="note">후보 ${num(ref.population)}명 중 GT에 포함된 환자는 ${num(ref.rows)}명입니다. 모두 포함하면 GT에서 제외한 ${num(ref.population-ref.rows)}명을 전부 잘못 포함합니다.</p>
+    <dl>${line("열 Precision / Recall",fmt(metric(ok,"columns","precision"))+" / "+fmt(metric(ok,"columns","recall")))}
+    ${line("값 채움 F1 평균",fmt(metric(ok,"cells","filled_f1")))}</dl></div>`
+    + `<div class="box"><h3>겹친 셀의 일치와 불일치</h3>
+    <p class="note">유효 제출에서 겹친 ${num(cells("overlap"))}셀을 합산했습니다.</p><dl>
+    ${line("양쪽에 값이 있고 일치",num(cells("both_filled_correct"))+"셀")}
+    ${line("빈칸끼리 일치",num(cells("both_blank"))+"셀")}
+    ${line("양쪽 값이 다름",num(cells("wrong_value"))+"셀")}
+    ${line("제출만 빈칸 / GT만 빈칸",num(cells("agent_blank"))+" / "+num(cells("gt_blank"))+"셀")}
+    ${line("열별 변환으로 얻은 정답 / 잃은 정답",num(cells("gained_by_transform"))+" / "+num(cells("lost_by_transform"))+"셀")}
+    </dl></div>`;
+}
+function variables(ok) {
+  $("fieldTable").hidden = !ok.length;
+  if (!ok.length) return;
+  const columns = D.fields.map((f,i)=>{
+    const tally = n=>sum(ok.map(r=>r.perColumn[i][n]));
+    return {...f,index:i,matched:tally(0),total:tally(1),hits:tally(2),count:tally(3),validHits:tally(4),
+            accuracy:ratio(tally(2),tally(1)),observed:ratio(tally(4),tally(3)),recall:ratio(tally(2),ok.length*ref.rows)};
+  });
+  const key = $("order").value;
+  columns.sort((a,b)=>key==="observed" ? (b[key]??-1)-(a[key]??-1) : a[key]-b[key]);
+  const rows = columns.map(c=>`<tr><td>${esc(c.name)}</td><td>${c.filled ? num(c.filled) : pill("전부 빈칸","warn")}</td>
+    <td>${c.matched} / ${ok.length}</td><td>${num(c.hits)} / ${num(c.total)}</td>
+    <td>${fmt(c.accuracy)}</td><td>${num(c.validHits)} / ${num(c.count)}</td>
+    <td class="em">${fmt(c.observed)}</td><td>${bar(c.recall)}</td></tr>`).join("");
+  $("fieldTable").innerHTML = table(["GT 변수","GT 값 있음","대응 횟수","정답 / 겹침","일치율","정답 / GT 관측","관측값 일치율","전체 셀 재현율"],rows);
+}
+function episodes(indices) {
+  const reasons = {missing_file:"파일 누락",duplicate_id:"ID 중복",ambiguous_id_column:"ID 모호",empty_id:"ID 공백",
+                   missing_id_column:"ID 열 누락",id_outside_population:"후보 밖 ID",duplicate_header:"헤더 중복"};
+  const rows = indices.map(i=>{
+    const g=groups[i];
+    return g.runs.map((r,j)=>{
+      const state = r.valid ? pill("유효") : pill(reasons[r.reason]||"입력 오류","warn");
+      const c = r.columns, v = r.cells, p = r.rows;
+      const name = esc(g.label)+" · "+String(j+1);
+      return `<tr class="${r.valid?"":"invalid"}"><td>${name}</td><td>${state}</td>
+        <td class="em">${fmt(v.f1)}</td><td>${fmt(v.precision)}</td><td>${fmt(v.recall)}</td>
+        <td>${r.valid?num(c.matched)+" / "+num(c.agent):"–"}</td><td>${fmt(c.f1)}</td>
+        <td>${fmt(v.value_accuracy)}</td><td>${fmt(p.mcc)}</td>
+        <td>${r.valid?[p.tp,p.fp,p.fn,p.tn].join(" / "):"–"}</td>
+        <td>${num(v.correct)}</td></tr>`;
+    }).join("");
+  }).join("");
+  $("epTable").innerHTML = table(["조건 · 순번","상태","Table F1","표 P","표 R","대응 / 제출 열","열 F1","값 정확도","행 MCC","TP / FP / FN / TN","정답 셀"],rows);
+}
+function render() {
+  const s=sections[section], indices=filter<0?s.groups:[filter];
+  const runs=runsOf(indices), ok=valid(runs);
+  const caption = [s.title,filter<0?"모든 조건":groups[filter].label,countLabel(runs)].join(" · ");
+  $("selNote").textContent=s.note;
+  $("varScope").textContent=$("epScope").textContent=caption;
+  losses(ok);
+  variables(ok);
+  episodes(indices);
+}
+$("tabs").innerHTML = sections.map(s=>`<button>${esc(s.title)}</button>`).join("");
+Array.from($("tabs").children).forEach((b,i)=>b.onclick=()=>selectSection(i));
+Array.from($("mode").children).forEach((b,i)=>b.onclick=()=>{complete=Boolean(i);pressed("mode",i);compare()});
+$("group").onchange=()=>{filter=Number($("group").value);render()};
+$("order").onchange=render;
+$("dimension").onchange=compare;
+$("comparison").onclick=event=>{
+  const target=event.target.closest("button.jump");
+  if (!target) return;
+  const idx=Number(target.dataset.group);
+  selectSection(sections.findIndex(s=>s.groups.includes(idx)));
+  filter=idx;
+  $("group").value=String(idx);
+  render();
+  $("scope").scrollIntoView();
+};
+overview();
+compare();
+selectSection(0);
+document.addEventListener("beforeprint",()=>document.querySelectorAll("details").forEach(el=>{el.dataset.wasOpen=String(el.open);el.open=true}));
+document.addEventListener("afterprint",()=>document.querySelectorAll("details").forEach(el=>{el.open=el.dataset.wasOpen==="true"}));
+</script>
+</body>
+</html>
