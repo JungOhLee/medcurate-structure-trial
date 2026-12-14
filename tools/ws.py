@@ -690,7 +690,7 @@ def build_status(ws: Workstation) -> str:
         if running:
             prog += f", {running} 실행 중"
         last = max((m.get("started", "") for m in mine), default="")
-        uses = ", ".join(f"{k}={'|'.join(uses_values(v))}" for k, v in card_uses(e).items())
+        uses = ", ".join(f"{k}={' / '.join(uses_values(v))}" for k, v in card_uses(e).items())
         rows.append([eid, model.name(e.get("owner")), e.get("kind", ""), e.get("status", ""), e.get("base_epoch", ""),
                      uses, prog, last[:10]])
     L += ["## 실험", "", table(rows, ["실험", "담당", "종류", "상태", "base epoch", "쓰는 버전", "진행", "마지막 실행"]), ""]
