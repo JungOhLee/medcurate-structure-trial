@@ -1,0 +1,12 @@
+# Stage A then stage B with prompts written by Claude Opus 5.5 (under discussion, not used by the main experiment).
+# The prompt sets are written once (medcurate metaprompt --task T --workflow ab_opus55) and shared by every cell.
+prompt = "opus55"
+
+[[stage]]
+id = "A"
+mode = "stage_a"
+
+[[stage]]
+id = "B"
+mode = "stage_b"
+inputs = { variables = "A", criteria = "A" }

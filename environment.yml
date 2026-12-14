@@ -1,0 +1,20 @@
+# One environment for both sides of an episode:
+#  - host: the harness, scorer and judge (they use only the Python standard library, Python >= 3.11)
+#  - sandbox: mounted read-only into every episode, so the agent's `python3` has the usual data tools
+# The agent has no network inside the sandbox, so everything it may need has to be installed here.
+#   mamba env create -f environment.yml          # creates the env "medcur-agent" (versions of the reported runs)
+#   mamba create -n medcur-agent --file environment.lock.txt   # the exact package set (linux-64)
+name: medcur-agent
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11.18
+  - pandas=3.1.1
+  - numpy=2.4.6
+  - scipy=1.17.1
+  - pyarrow=26.0.1
+  - python-duckdb=2.0.0
+  - openpyxl=3.1.5
+  - python-dateutil=4.0.0
+  - bubblewrap=0.13.1          # the sandbox; GPU nodes have no system bwrap
+  - pytest=9.2.0

@@ -1,0 +1,22 @@
+Write exactly these three files to `{{output_dir}}/`:
+
+1. `{{variables_file}}`: a JSON array with one object per variable you extracted, in this shape:
+
+   ```json
+   [{"name": "...", "definition": "...", "source": "...", "method": "...", "values": "..."}]
+   ```
+
+   - `name`: the variable's column name in `{{cohort_file}}`. Every column except the patient ID column has exactly
+     one entry.
+   - `definition`: what the variable means, as you confirmed it in the data, including the time point or reference
+     date it refers to.
+   - `source`: the raw file(s) and column(s) it comes from.
+   - `method`: how you derived it: the rules, keywords or codes you matched, the time window, and how you chose when
+     a patient had several candidate records.
+   - `values`: its type and format: the unit, what each category code means, or the date format.
+2. `{{cohort_file}}`: the final curated dataset. One row per patient in your final cohort. The first column is
+   `{{id_column}}`, followed by one column per variable. UTF-8, comma-separated, with a header row. Everything you
+   were asked to extract for each patient, including which exams or documents to use and their dates, goes into
+   this file as columns.
+3. `{{log_file}}`: how you built the dataset: the inclusion and exclusion criteria and how many patients each step
+   removed, and every assumption you made. Per-variable details go in `{{variables_file}}`.

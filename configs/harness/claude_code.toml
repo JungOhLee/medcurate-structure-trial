@@ -1,0 +1,11 @@
+harness = "claude_code"
+binary = "${MEDCUR_CLAUDE_BIN}"
+version = "2.1.296"
+timeout_s = 21600           # per episode
+max_turns = 1000
+max_output_tokens = 32768
+context_window = 262144     # told to Claude Code (CLAUDE_CODE_AUTO_COMPACT_WINDOW); = every model's server length (2026-12-01)
+disallowed_tools = "WebFetch,WebSearch"
+subagents = true            # false also disallows Agent, Workflow, SendMessage, ListAgents
+
+[env]                       # extra environment variables inside the sandbox

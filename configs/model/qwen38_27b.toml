@@ -1,0 +1,12 @@
+model_id = "Qwen/Qwen3.8-27B"
+revision = "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
+served_name = "qwen38"
+tensor_parallel = 2
+max_model_len = 262144
+thinking = true
+sampling = { temperature = 0.0 }   # into every request of every harness (host proxy, bridge); {} = server defaults
+prefix_caching = true
+tool_call_parser = "qwen3_coder"
+reasoning_parser = "qwen3"
+gres = "nvidia_h100_80gb_hbm3:2"
+vllm_env = "llm-endpoint-vllm024"  # conda env in LLM_ENDPOINT_DIR (vLLM 0.33.0; earlier runs: llm-endpoint, vLLM 0.19.0)

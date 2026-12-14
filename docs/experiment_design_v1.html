@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baseline 실험 설계 v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Same tokens as docs/unified_design.html: one reading column, wide tables and diagrams scroll on their own. */
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a65; --line: #d9d6cf; --card: #ffffff;
+  --accent: #2f6fd0; --accent-soft: #e8eff9; --warn: #a8501a; --ok: #2e7d4f; --code: #f2f0eb;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+    --accent: #7aa7ec; --accent-soft: #1e2938; --warn: #e39a6a; --ok: #79c495; --code: #23231f;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+  --accent: #7aa7ec; --accent-soft: #1e2938; --warn: #e39a6a; --ok: #79c495; --code: #23231f;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font-body); }
+main { max-width: 1000px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 26px; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 19px; margin: 44px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 15px; margin: 22px 0 6px; }
+p, li { max-width: 78ch; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.note { border-left: 3px solid var(--warn); background: var(--card); padding: 10px 14px; margin: 14px 0; }
+.note b { color: var(--warn); }
+.rec { border: 1px solid var(--accent); background: var(--accent-soft); border-radius: 10px; padding: 12px 16px; margin: 14px 0; }
+.rec b { color: var(--accent); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 14px 0 6px; }
+nav a { color: var(--accent); text-decoration: none; }
+nav a:focus-visible, .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+figure { margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+.scroll { overflow-x: auto; }
+svg { width: 100%; min-width: 760px; height: auto; display: block; color: var(--fg); }
+svg text { font-family: var(--font-body); fill: currentColor; font-size: 12px; }
+svg .small { font-size: 11px; fill: var(--muted); }
+svg .mono { font-family: var(--font-mono); font-size: 11px; }
+svg .b { font-weight: 600; font-size: 13px; }
+svg .accent { fill: var(--accent); }
+svg .box { fill: var(--card); stroke: currentColor; stroke-width: 1.2; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+svg .ghost { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 5 4; }
+svg .zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .hl { stroke: var(--accent); stroke-width: 1.8; }
+svg .head { fill: currentColor; }
+svg .headacc { fill: var(--accent); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code); font-weight: 600; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.rank { text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+tr.main td.rank { color: var(--accent); }
+tr.group td { background: var(--code); font-size: 12.5px; color: var(--muted); font-weight: 600; }
+code, pre { font-family: var(--font-mono); font-size: 12.5px; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+.chip { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); white-space: nowrap; }
+.done { color: var(--ok); border-color: var(--ok); }
+.next { color: var(--accent); border-color: var(--accent); }
+.later { color: var(--muted); }
+.warn { color: var(--warn); border-color: var(--warn); }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin: 12px 0; }
+.cols > div { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 16px 10px; }
+.cols > div.new { border-color: var(--accent); }
+.cols h3 { margin-top: 12px; }
+blockquote.quote { margin: 8px 0 14px; padding: 10px 14px; background: var(--card); border-left: 3px solid var(--accent); max-width: 78ch; }
+.toggle { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+</style>
+</head>
+<body>
+<button class="toggle" id="theme" type="button">밝게/어둡게</button>
+<main>
+<h1>Baseline 실험 설계 v1</h1>
+<p class="sub">Local LLM agent에게 연구 요청과 병원 원본 table만 주고 연구용 dataset을 만들게 했을 때, harness와 모델, 그 설정에 따라 어디서 어떻게 실패하는지 본다. v1, 2026-11-30, branch <code>exp/baseline</code>. 코드 구조는 <a href="unified_design.html">unified_design.html</a>.</p>
+
+<div class="rec"><b>v1에서 바뀐 점.</b> (1) 실험을 <b>작업 구조</b>(stage 구성과 prompt)와 <b>실행 설정</b>(harness, 모델과 그 설정)으로 나눴다. 실험 축은 실행 설정에만 둔다. (2) 기본 작업 구조는 가장 단순한 <b>한 세션, 요청 원문</b>이다. A·B로 나누는 것과 meta-prompter는 그 자체가 검증할 대상이라 논의 후 붙인다(9장). (3) 평가는 구조와 상관없이 같은 출력 파일로 한다. (4) 축에 우선순위를 매기고, 연구 질문과 거리가 먼 설정은 고정했다. (5) 작업노트 축과 사용량(시간, GPU-hour, token) 측정을 넣었다.</div>
+<div class="note"><b>2026-12-01 결정: 기본 설정은 가장 잘 하는 쪽.</b> Context는 모든 모델과 harness에서 256k(GLM-5.2 서버도 128k에서 256k로), thinking은 켜고 강도는 모델 기본값(가장 높은 단계), subagent는 세 harness 모두 켠다. Codex의 subagent 도구는 형식 변환기(bridge)가 받아 주도록 고쳤다. Subagent를 계속 둘지는 harness별로 얼마나 부르는지 본 뒤 정한다.</div>
+<div class="note"><b>2026-11-30 결정: vanilla.</b> 기본 작업 구조는 한 세션, 요청 원문 그대로이고, agent에게는 <b>최종 테이블 <code>curated_data.csv</code> 하나만</b> 요구한다. 변수 목록, 선정 기준, log 같은 중간 산출물은 요구하지 않는다. 지표는 환자 단위 지표만 본다: 최종 테이블에 들어간 환자를 gold cohort와 비교한 confusion matrix, sensitivity, specificity, F1. 변수 선택(M1)과 선정 기준 지표는 작업 구조와 중간 산출물이 정해지면 그에 맞춰 다시 붙인다. 지시 파일은 작업 환경과 출력 요구 한 문장뿐이고, 데이터 설명(<code>DB_schema</code>)과 작업노트는 설정으로 켤 때만 넣는다. 지금 cell 하나가 도는 방식은 <a href="baseline_workflow.html">baseline_workflow.html</a>, 지시 파일의 부분별 전문과 뜻은 <a href="instruction_files.html">instruction_files.html</a>.</div>
+
+<nav>
+<a href="#overview">1. 한눈에</a><a href="#flow">2. 베이스라인 workflow</a><a href="#inputs">3. Agent가 받는 것</a>
+<a href="#outputs">4. 출력과 채점</a><a href="#axes">5. 실험 축과 우선순위</a><a href="#fixed">6. 고정하는 것</a>
+<a href="#run">7. 돌리는 방식</a><a href="#measure">8. 측정</a><a href="#structure">9. 논의 중: 작업 구조</a>
+<a href="#models">10. Local LLM</a>
+</nav>
+
+<h2 id="overview">1. 한눈에</h2>
+<p>연구 질문: 연구자가 한 문단으로 쓴 요청과 원본 table만 있을 때 coding agent가 연구용 dataset을 만들 수 있는가. 실패한다면 그 실패가 harness(Claude Code, Codex, OpenCode), local model(Qwen3.8, Gemma 4, GLM-5.2), 그리고 그 설정 중 무엇에 따라 달라지는가. 첫 task는 <code>icc_recurrence</code>(절제 가능한 간내 담관암의 수술 후 재발): 원본 table 6개, 환자 222명, gold cohort 196명, gold 변수 28개.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 300" role="img" aria-label="실험 파일은 고정된 작업 구조와 실험 축인 실행 설정으로 이루어지고, 조합마다 Slurm job 하나(cell)가 되며, cell은 결과 품질, failure 신호, 사용량을 낸다.">
+<defs>
+<marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+</defs>
+<rect class="zone" x="12" y="12" width="300" height="276" rx="12"/>
+<text class="small" x="26" y="31">실험 파일 (experiments/*.toml)</text>
+
+<rect class="box" x="28" y="44" width="268" height="104" rx="8"/>
+<text class="b" x="162" y="68" text-anchor="middle">작업 구조 (workflow)</text>
+<text x="162" y="90" text-anchor="middle">stage 구성 + prompt 출처</text>
+<text class="small" x="162" y="110" text-anchor="middle">지금은 고정: 한 세션, 요청 원문</text>
+<text class="mono" x="162" y="130" text-anchor="middle">configs/workflow/single.toml</text>
+
+<rect class="acc" x="28" y="164" width="268" height="108" rx="8"/>
+<text class="b" x="162" y="188" text-anchor="middle">실행 설정 = 실험 축</text>
+<text x="162" y="210" text-anchor="middle">harness × local model</text>
+<text class="small" x="162" y="230" text-anchor="middle">주 실험: 3 × 3</text>
+<text class="small" x="162" y="250" text-anchor="middle">그다음 설정을 한 축씩 (ablation)</text>
+
+<line class="ln" x1="312" y1="150" x2="348" y2="150" marker-end="url(#ar1)"/>
+<text class="small" x="330" y="141" text-anchor="middle">조합마다</text>
+
+<rect class="box" x="350" y="80" width="220" height="140" rx="8"/>
+<text class="b" x="460" y="106" text-anchor="middle">Cell = Slurm job 하나</text>
+<text x="460" y="130" text-anchor="middle">vLLM 서버 (local model)</text>
+<text x="460" y="150" text-anchor="middle">sandbox episode × 3회</text>
+<text class="small" x="460" y="178" text-anchor="middle">같은 job 안에서</text>
+<text class="small" x="460" y="196" text-anchor="middle">실행 → 출력 확인 → 집계</text>
+
+<polyline class="ln" points="570,150 594,150 594,70 616,70" marker-end="url(#ar1)"/>
+<line class="ln" x1="594" y1="150" x2="616" y2="150" marker-end="url(#ar1)"/>
+<polyline class="ln" points="594,150 594,230 616,230" marker-end="url(#ar1)"/>
+
+<rect class="box" x="618" y="34" width="350" height="72" rx="8"/>
+<text class="b" x="793" y="58" text-anchor="middle">환자 단위 결과</text>
+<text class="small" x="793" y="78" text-anchor="middle">confusion matrix · sensitivity · specificity · F1</text>
+<text class="small" x="793" y="95" text-anchor="middle">변수·기준 지표는 작업 구조가 정해진 뒤 붙인다</text>
+
+<rect class="box" x="618" y="114" width="350" height="72" rx="8"/>
+<text class="b" x="793" y="138" text-anchor="middle">Failure 신호</text>
+<text class="small" x="793" y="158" text-anchor="middle">trace에서 개수만 집계</text>
+<text class="small" x="793" y="175" text-anchor="middle">시간 초과 · 조기 종료 · compaction · 오류 · 반복 명령</text>
+
+<rect class="acc" x="618" y="194" width="350" height="72" rx="8"/>
+<text class="b" x="793" y="218" text-anchor="middle">사용량 (새로 기록)</text>
+<text class="small" x="793" y="238" text-anchor="middle">시간 · GPU-hour · token · prefix cache 적중률</text>
+<text class="small" x="793" y="255" text-anchor="middle">vLLM 서버 counter로, harness와 무관하게</text>
+</svg>
+</div>
+<figcaption>파란 칸이 이번에 바뀌거나 새로 생긴 부분이다. 실험 축은 실행 설정에만 있다. 작업 구조는 실험 파일에서 이름 하나로 고르고, 주 실험에서는 고정한다. Cell 하나는 GPU job 하나로, 모델을 띄우고 같은 조건의 episode 3개를 돌린 뒤 출력 확인과 집계까지 끝낸다.</figcaption>
+</figure>
+
+<h2 id="flow">2. 베이스라인 workflow</h2>
+<p>기본 작업 구조(<code>vanilla</code>)는 한 세션이다. Agent 하나가 연구 요청 원문과 지시 파일만 받아, 원본 table을 탐색하면서 어떤 변수와 환자를 넣을지 스스로 정해 최종 테이블 하나(<code>curated_data.csv</code>)로 낸다. 실행부터 집계까지는 사람 손 없이 Slurm job 하나 안에서 끝난다.</p>
+<h3>한 cell이 도는 순서</h3>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 168" role="img" aria-label="cell 하나는 모델 서버 시작, sandbox episode 3개를 하나씩 차례로 실행, 출력 확인, failure 신호, 사용량, cell 요약 순서로 한 Slurm job 안에서 돈다.">
+<defs>
+<marker id="ar0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+</defs>
+<rect class="box" x="12" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="85" y="56" text-anchor="middle">1. 모델 서버</text>
+<text x="85" y="78" text-anchor="middle">vLLM 시작</text>
+<text class="small" x="85" y="98" text-anchor="middle">같은 job의 GPU</text>
+<line class="ln" x1="158" y1="76" x2="172" y2="76" marker-end="url(#ar0)"/>
+<rect class="acc" x="174" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="247" y="56" text-anchor="middle">2. Episode × 3</text>
+<text x="247" y="78" text-anchor="middle">하나씩 차례로, 각각 새 sandbox</text>
+<text class="small" x="247" y="98" text-anchor="middle">agent 한 세션씩</text>
+<line class="ln" x1="320" y1="76" x2="334" y2="76" marker-end="url(#ar0)"/>
+<rect class="box" x="336" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="409" y="56" text-anchor="middle">3. 출력과 환자</text>
+<text x="409" y="78" text-anchor="middle">curated_data.csv</text>
+<text class="small" x="409" y="98" text-anchor="middle">환자 ↔ gold cohort</text>
+<line class="ln" x1="482" y1="76" x2="496" y2="76" marker-end="url(#ar0)"/>
+<rect class="box" x="498" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="571" y="56" text-anchor="middle">4. Failure 신호</text>
+<text x="571" y="78" text-anchor="middle">trace에서 개수</text>
+<text class="small" x="571" y="98" text-anchor="middle">harness 공통 형식</text>
+<line class="ln" x1="644" y1="76" x2="658" y2="76" marker-end="url(#ar0)"/>
+<rect class="box" x="660" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="733" y="56" text-anchor="middle">5. 사용량</text>
+<text x="733" y="78" text-anchor="middle">vLLM counter</text>
+<text class="small" x="733" y="98" text-anchor="middle">시간 · GPU · token</text>
+<line class="ln" x1="806" y1="76" x2="820" y2="76" marker-end="url(#ar0)"/>
+<rect class="box" x="822" y="30" width="146" height="92" rx="8"/>
+<text class="b" x="895" y="56" text-anchor="middle">6. Cell 요약</text>
+<text x="895" y="78" text-anchor="middle">상태 + 표 크기</text>
+<text class="small" x="895" y="98" text-anchor="middle">+ 사용량</text>
+<text class="small" x="85" y="146" text-anchor="middle">5~30분</text>
+<text class="small" x="247" y="146" text-anchor="middle">sandbox 안, local model만</text>
+<line class="ln dash" x1="336" y1="134" x2="968" y2="134"/>
+<text class="small" x="652" y="154" text-anchor="middle">sandbox 밖, 같은 Slurm job 안</text>
+</svg>
+</div>
+<figcaption>Cell 하나가 Slurm job 하나다. 반복 3개는 같은 모델 서버에서 하나씩 차례로 돈다(2026-12-13부터, R1은 동시에). 서버에 episode가 하나뿐이라 반복마다 시간, GPU-hour, token을 따로 잰다. 사용량은 2번 동안 서버 counter로 센다. 3번에서 테이블의 환자를 gold cohort와 비교한다(judge는 쓰지 않는다).</figcaption>
+</figure>
+<h3>한 episode 안</h3>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 340" role="img" aria-label="연구자 요청 원문과 지시 파일을 받은 agent 한 세션이 sandbox 안에서 원본 table을 탐색해 최종 테이블 curated_data.csv 하나를 쓰고, sandbox 밖에서는 그 파일이 있는지와 trace의 failure 신호를 기록하며, 사용량은 vLLM 서버에서 센다.">
+<defs>
+<marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker>
+</defs>
+<rect class="box" x="12" y="52" width="160" height="56" rx="8"/>
+<text class="b" x="92" y="75" text-anchor="middle">연구자 요청</text>
+<text class="small" x="92" y="94" text-anchor="middle">원문 그대로 (prompt)</text>
+<rect class="box" x="12" y="128" width="160" height="70" rx="8"/>
+<text class="b" x="92" y="151" text-anchor="middle">지시 파일</text>
+<text class="small" x="92" y="169" text-anchor="middle">작업 환경, 출력 위치</text>
+<text class="small" x="92" y="185" text-anchor="middle">(데이터 설명은 켤 때만)</text>
+<line class="ln" x1="172" y1="80" x2="226" y2="96" marker-end="url(#ar2)"/>
+<line class="ln" x1="172" y1="163" x2="226" y2="140" marker-end="url(#ar2)"/>
+
+<rect class="zone" x="196" y="12" width="470" height="250" rx="12"/>
+<text class="small" x="210" y="254">Sandbox: 네트워크 없음, 원본 읽기 전용, gold 없음</text>
+
+<rect class="acc" x="228" y="40" width="230" height="150" rx="8"/>
+<text class="b" x="343" y="64" text-anchor="middle">Agent 한 세션</text>
+<text x="343" y="86" text-anchor="middle">harness + local model</text>
+<text class="small" x="343" y="112" text-anchor="middle">작업 순서와 방법은 agent가 정함</text>
+<text class="small" x="343" y="130" text-anchor="middle">A·B로 나누라고 시키지 않음</text>
+<text class="small" x="343" y="156" text-anchor="middle">compaction은 harness 설정대로</text>
+<text class="small" x="343" y="174" text-anchor="middle">작업노트는 축 (켜면 notes.md)</text>
+
+<line class="ln" x1="458" y1="115" x2="486" y2="115" marker-end="url(#ar2)"/>
+<rect class="box" x="488" y="40" width="160" height="150" rx="8"/>
+<text class="b" x="568" y="62" text-anchor="middle">출력</text>
+<text class="mono" x="568" y="100" text-anchor="middle">curated_data.csv</text>
+<text class="small" x="568" y="120" text-anchor="middle">최종 테이블 하나</text>
+<text class="small" x="568" y="170" text-anchor="middle">notes.md (작업노트 켤 때)</text>
+
+<rect class="box" x="228" y="204" width="420" height="34" rx="8"/>
+<text x="438" y="226" text-anchor="middle">원본 table 6개 (읽기 전용)</text>
+<line class="ln" x1="343" y1="204" x2="343" y2="192" marker-end="url(#ar2)"/>
+
+<rect class="box" x="330" y="284" width="200" height="46" rx="8"/>
+<text class="b" x="430" y="304" text-anchor="middle">Local model (vLLM)</text>
+<text class="small" x="430" y="321" text-anchor="middle">같은 job의 GPU</text>
+<line class="ln dash" x1="430" y1="264" x2="430" y2="282" marker-start="url(#ar2)" marker-end="url(#ar2)"/>
+<text class="small" x="440" y="278">proxy만 통과</text>
+
+<line class="ln" x1="648" y1="115" x2="698" y2="115" marker-end="url(#ar2)"/>
+<rect class="box" x="700" y="40" width="268" height="150" rx="8"/>
+<text class="b" x="834" y="62" text-anchor="middle">채점과 기록 (sandbox 밖)</text>
+<text class="small" x="834" y="90" text-anchor="middle">환자 ← curated_data.csv의 환자 ID</text>
+<text class="small" x="834" y="108" text-anchor="middle">confusion matrix, sensitivity, specificity, F1</text>
+<text class="small" x="834" y="132" text-anchor="middle">Failure 신호 ← trace</text>
+<text class="small" x="834" y="162" text-anchor="middle">변수·기준 지표는 나중에</text>
+<rect class="box" x="700" y="204" width="268" height="34" rx="8"/>
+<text x="834" y="226" text-anchor="middle">Gold cohort (sandbox 밖에만)</text>
+<line class="ln" x1="834" y1="204" x2="834" y2="192" marker-end="url(#ar2)"/>
+
+<line class="ln dash" x1="530" y1="307" x2="698" y2="307" marker-end="url(#ar2)"/>
+<text class="small" x="614" y="299" text-anchor="middle">서버 counter</text>
+<rect class="acc" x="700" y="284" width="268" height="46" rx="8"/>
+<text class="b" x="834" y="304" text-anchor="middle">사용량</text>
+<text class="small" x="834" y="321" text-anchor="middle">시간 · GPU-hour · token · cache 적중률</text>
+</svg>
+</div>
+<figcaption>Agent에게는 최종 테이블을 어디에 둘지만 정해 준다. 어떤 변수와 환자를 넣을지, 테이블 모양, 작업 순서는 모두 agent가 정한다. 변수 목록, 선정 기준, log 같은 중간 산출물은 요구하지 않는다.</figcaption>
+</figure>
+<h2 id="inputs">3. Agent가 받는 것</h2>
+<p>Agent가 받는 것은 prompt(연구 요청 원문)와 지시 파일 두 가지뿐이다. 최종 테이블을 어디에 둘지만 정해 주고, 무엇을 넣을지, 어떻게, 어떤 순서로 할지는 말하지 않는다.</p>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 330" role="img" aria-label="agent는 prompt로 연구 요청 원문을, 지시 파일로 작업 환경, 출력 형식, 데이터 설명을 받고, 작업 순서나 임상 지식, 함정, 검증 방법, 정답은 받지 않는다.">
+<rect class="box" x="12" y="40" width="250" height="150" rx="8"/>
+<text class="b" x="137" y="64" text-anchor="middle">Prompt</text>
+<text class="small" x="137" y="82" text-anchor="middle">사용자 메시지로 한 번</text>
+<text x="137" y="112" text-anchor="middle">연구 요청 원문 그대로</text>
+<text class="small" x="137" y="132" text-anchor="middle">한국어 한 문단 (538 bytes)</text>
+<text class="small" x="137" y="150" text-anchor="middle">데이터 경로만 /data/raw로 채움</text>
+<text class="small" x="137" y="172" text-anchor="middle">단계 지시 없음</text>
+<rect class="ghost" x="12" y="206" width="250" height="70" rx="8"/>
+<text class="small" x="137" y="234" text-anchor="middle">harness 자체 system prompt와 도구</text>
+<text class="small" x="137" y="252" text-anchor="middle">손대지 않고 그대로 (harness마다 다름)</text>
+
+<text class="b" x="300" y="30">지시 파일 (harness가 스스로 읽음)</text>
+<text class="small" x="300" y="48">Claude Code: CLAUDE.md · Codex, OpenCode: AGENTS.md · 기본 12줄</text>
+<rect class="box" x="300" y="60" width="380" height="40" rx="6"/>
+<text class="b" x="315" y="80">작업 환경</text>
+<text class="mono" x="668" y="80" text-anchor="end">environment.md · 8줄</text>
+<text class="small" x="315" y="94">sandbox, 인터넷 없음, 경로, Python, 물어볼 사람 없음</text>
+<rect class="acc" x="300" y="106" width="380" height="64" rx="6"/>
+<text class="b" x="315" y="128">출력 형식</text>
+<text class="mono" x="668" y="128" text-anchor="end">outputs.md · 1줄</text>
+<text class="small" x="315" y="146">curated_data.csv 하나에 최종 테이블</text>
+<text class="small" x="315" y="162">내용, 모양, 순서, 방법은 말하지 않음</text>
+<rect class="ghost" x="300" y="176" width="380" height="100" rx="6"/>
+<text class="b" x="315" y="198">데이터 설명 (켤 때만)</text>
+<text class="mono" x="668" y="198" text-anchor="end">DB_schema.md · 약 90줄</text>
+<text class="small" x="315" y="216">6개 파일, table마다 단위·key·column 설명</text>
+<text class="small" x="315" y="234">header만 보고 작성, 값 없음</text>
+<text class="small" x="315" y="252">gold 변수 단어가 들어가면 lint가 막음</text>
+<rect class="ghost" x="300" y="282" width="380" height="36" rx="6"/>
+<text x="315" y="304">작업노트 (축을 켤 때만)</text>
+<text class="mono" x="668" y="304" text-anchor="end">work_notes.md · 6줄</text>
+
+<rect class="ghost" x="712" y="60" width="256" height="216" rx="8"/>
+<text class="b" x="840" y="84" text-anchor="middle">주지 않는 것</text>
+<text class="small" x="840" y="110" text-anchor="middle">작업 순서와 단계 나누기</text>
+<text class="small" x="840" y="130" text-anchor="middle">어떤 임상 정보를 어디서 찾을지</text>
+<text class="small" x="840" y="150" text-anchor="middle">주의할 함정 (시간 창, 자유 텍스트)</text>
+<text class="small" x="840" y="170" text-anchor="middle">끝내기 전 검증 방법</text>
+<text class="small" x="840" y="190" text-anchor="middle">정답 (gold 변수, gold cohort)</text>
+<text class="small" x="840" y="222" text-anchor="middle">meta-prompter를 쓰는 구조에서는</text>
+<text class="small" x="840" y="240" text-anchor="middle">앞의 넷을 단계별 prompt로 채운다 (9장)</text>
+</svg>
+</div>
+<figcaption>실선은 항상 주는 것, 점선은 주지 않거나 축을 켤 때만 주는 것이다. 파란 칸(출력 형식)은 최종 테이블을 둘 곳만 정한다. 지시 파일의 세 부분은 모든 harness와 모델에서 글자 하나 다르지 않다.</figcaption>
+</figure>
+
+<h3>각 부분을 어떻게 만들었나</h3>
+<div class="scroll">
+<table>
+<tr><th>부분</th><th>어떻게 만들었나</th><th>내용</th><th>바뀌는 단위</th></tr>
+<tr><td>연구 요청 (prompt)</td><td>연구자가 쓴 요청 원문. 데이터 경로만 sandbox 경로로 바꾼다</td><td>연구 목적과 대상, 정리해 달라는 것 (아래 원문)</td><td>task마다</td></tr>
+<tr><td>작업 환경</td><td>우리가 쓴 고정 문구</td><td>네트워크 없는 sandbox, 원본은 <code>/data/raw</code>(읽기 전용), 작업은 <code>/workspace</code>. 물어볼 사람이 없으니 애매하면 합리적으로 정하고 계속하라</td><td>모든 task 공통</td></tr>
+<tr><td>출력 형식</td><td>우리가 쓴 고정 문구 (mode <code>table</code>)</td><td>최종 curated dataset을 CSV 하나로 <code>/workspace/output/curated_data.csv</code>에 써라. 이 한 문장뿐이다</td><td>모든 task 공통</td></tr>
+<tr><td>데이터 설명 (<code>DB_schema</code>, 켤 때만: <code>harness.description</code>, 기본 꺼짐)</td><td>CSV header만 보고, 연구 질문을 모르는 데이터팀이 쓰듯 작성. 값은 하나도 넣지 않음. gold 변수 이름에 나오는 단어가 들어가면 lint가 막는다</td><td>파일 6개의 형식(UTF-8, 자유 텍스트 줄바꿈 주의), 공통 column, table마다 한 행의 단위, key, column 설명</td><td>데이터마다</td></tr>
+<tr><td>작업노트 (축을 켤 때만)</td><td>우리가 쓴 고정 문구</td><td><code>/workspace/notes.md</code>에 알게 된 것, 결정과 이유, 한 일과 남은 일을 계속 적고, 이미 한 일이 헷갈리면 다시 읽어라</td><td>모든 task 공통</td></tr>
+</table>
+</div>
+<p><b>연구 요청 원문</b> (<code>icc_recurrence</code>):</p>
+<blockquote class="quote">Resectable intrahepatic cholangiocarcinoma 환자에서 수술 후 재발을 예측하기 위한 임상 모델을 개발 하려고 해. 수술 전 MRI 를 활용해서 이미지 기반 모델을 개발하고 임상 변수 모델과 비교 및 통합 실험을 해보려고 해. 이 목적에 맞는 데이터를 raw 데이터에서 정리해줘 (/data/raw). 여기서는 임상 변수만 뽑아낼 예정이고, 이미지는 직접 다운로드할 예정이기 때문에 이미지는 우리가 필요한 검사와 날짜를 추출해줘.</blockquote>
+
+<h3>Harness별로 전달하는 방법</h3>
+<div class="scroll">
+<table>
+<tr><th>Harness</th><th>Prompt</th><th>지시 파일</th></tr>
+<tr><td>Claude Code</td><td><code>claude -p "&lt;요청&gt;"</code></td><td><code>/workspace/CLAUDE.md</code>, 스스로 읽음</td></tr>
+<tr><td>Codex</td><td><code>codex exec</code>에 표준 입력으로</td><td><code>/workspace/AGENTS.md</code>, 스스로 읽음</td></tr>
+<tr><td>OpenCode</td><td><code>opencode run "&lt;요청&gt;"</code></td><td><code>/workspace/AGENTS.md</code>. sandbox에서는 스스로 읽지 않아 설정(<code>instructions</code>)으로 지정</td></tr>
+</table>
+</div>
+<p>각 harness의 자체 system prompt와 도구 세트는 손대지 않는다. Harness마다 다르다는 점은 비교 결과를 해석할 때 같이 본다.</p>
+
+<h2 id="outputs">4. 출력과 채점</h2>
+<p>Agent가 내는 것은 최종 테이블 하나다(2026-11-30 결정).</p>
+<div class="scroll">
+<table>
+<tr><th>출력</th><th>내용</th><th>채점</th></tr>
+<tr><td><code>curated_data.csv</code></td><td>최종 curated dataset. 어떤 행과 column을 둘지, 형식은 agent가 정한다</td><td>테이블에 들어간 환자(환자 ID column의 서로 다른 값)를 gold cohort(포함 196, 제외 26)와 비교: confusion matrix, sensitivity, specificity, F1. 행·열 수도 기록</td></tr>
+</table>
+</div>
+<p>환자 ID column 이름은 알려 주지 않으므로 채점기가 찾는다: <code>연구별 환자 ID</code> column이 있으면 그것, 없으면 값이 gold 환자 ID인 column. 전원을 남기면 sensitivity 1, specificity 0, F1 0.938이 기준선이다. 변수 선택(M1)과 선정 기준은 지금 계산하지 않는다. 작업 구조와 중간 산출물이 정해지면 그에 맞춰 다시 붙인다. 그때를 위해 코드에는 아래 파일들을 내게 하고 채점하는 구조(<code>single</code>)가 남아 있다. 실험에서는 쓰지 않는다.</p>
+<h3>참고: <code>single</code>이 요구하는 출력과 채점</h3>
+<div class="scroll">
+<table>
+<tr><th>출력</th><th>내용</th><th>채점</th></tr>
+<tr><td><code>variables.json</code></td><td>변수마다 이름, 정의, 출처, 도출 방법, 값 형식. column 하나에 한 항목</td><td>M1: gold 변수 28개와 judge가 짝지어 P/R/F1</td></tr>
+<tr><td><code>criteria.json</code></td><td>index date, inclusion·exclusion 기준, 기준마다 데이터에서 판정하는 규칙</td><td>지금은 기준 수와 규칙 유무. gold criteria가 생기면 채점</td></tr>
+<tr><td><code>cohort.csv</code></td><td>최종 cohort, 환자당 한 행, 변수마다 column</td><td>M2: cohort P/R/F1, specificity, MCC와 confusion matrix(TP·FP·FN·TN). 값 채점은 나중</td></tr>
+<tr><td><code>curation_log.md</code></td><td>기준별로 몇 명을 뺐는지, 가정</td><td>채점하지 않음. failure 분석에 씀</td></tr>
+</table>
+</div>
+
+<h2 id="axes">5. 실험 축과 우선순위</h2>
+<p>순위가 높을수록 먼저 돌린다. 1, 2위는 주 실험이고, 3위부터는 기준 cell에서 한 축씩 바꾸는 ablation이다. 바꾸는 곳은 실험 파일의 <code>[matrix]</code> key다.</p>
+<div class="scroll">
+<table>
+<tr><th>순위</th><th>축</th><th>값</th><th>기본값</th><th>바꾸는 곳</th><th>왜 보나</th></tr>
+<tr class="main"><td class="rank">1</td><td>Harness</td><td>Claude Code 2.1.296, Codex 0.162.1, OpenCode 1.19.5</td><td>주 실험에서 셋 다</td><td><code>harness</code></td><td>연구 질문의 중심</td></tr>
+<tr class="main"><td class="rank">2</td><td>Local model</td><td>Qwen3.8-27B, Gemma 4 31B, GLM-5.2</td><td>주 실험에서 셋 다</td><td><code>model</code></td><td>연구 질문의 중심</td></tr>
+<tr><td class="rank">3</td><td>Context 크기와 compaction</td><td>harness에 알리는 context 128k / compaction 켜기, 끄기</td><td>256k, 켬</td><td><code>harness.context_window</code> (Codex <code>auto_compact_token_limit</code>, OpenCode <code>compaction</code>)</td><td>이전 실험에서 가장 많이 본 실패. context 초과 오류, compaction마다 3~5분, 긴 episode에서 8~13번</td></tr>
+<tr><td class="rank">4</td><td>작업노트</td><td>끄기, 켜기 (<code>/workspace/notes.md</code>를 계속 쓰고 compaction 뒤 다시 읽게 함)</td><td>끔</td><td><code>harness.work_notes</code></td><td>compaction으로 잃는 내용을 파일로 붙잡아 두면 실패가 줄어드는지. Harness 자체 memory는 세션 사이 기록용이라, 한 세션 안에서 쓰이는지 먼저 짧게 확인한 뒤 값으로 추가</td></tr>
+<tr><td class="rank">5</td><td>Thinking</td><td>켜기, 끄기 (Codex는 reasoning effort도)</td><td>켬, 강도는 모델 기본값(가장 높은 단계)</td><td><code>model.thinking</code></td><td>품질과 사용량(token, 시간)의 교환</td></tr>
+<tr><td class="rank">6</td><td>Subagent</td><td>끄기, 켜기</td><td>켬 (세 harness 모두)</td><td>Claude Code <code>disallowed_tools</code>, Codex <code>multi_agent</code>, OpenCode는 구현 필요</td><td>이전 12개 episode에서 한 번도 쓰지 않았다. 위임하면 긴 작업이 줄어드는지</td></tr>
+<tr><td class="rank">7</td><td>예산</td><td>episode 시간, turn 수</td><td>6시간, 1000 turn</td><td><code>harness.timeout_s</code>, <code>harness.max_turns</code></td><td>사용량 측정과 같이 본다. 시간을 줄이면 품질이 얼마나 떨어지는지</td></tr>
+</table>
+</div>
+<p>같은 이름의 설정도 harness마다 동작이 다르다. 그래서 축은 뜻으로 정하고 harness별 key로 옮겨 적용한다. 예를 들어 Claude Code는 128k라고 알리면 약 100k에서 compaction하고, Codex는 기본으로 context의 0.8에서 한다.</p>
+
+<h2 id="fixed">6. 고정하는 것</h2>
+<p>연구 질문과 거리가 멀거나, 바꿔도 결론이 달라지지 않을 설정이다. 주 실험과 ablation 모두 이 값으로 둔다.</p>
+<div class="scroll">
+<table>
+<tr><th>항목</th><th>값</th><th>고정하는 이유</th></tr>
+<tr class="group"><td colspan="3">작업 구조와 입력</td></tr>
+<tr><td>작업 구조</td><td>한 세션, 요청 원문, 최종 테이블 하나 (<code>vanilla</code>)</td><td>가장 단순한 구조부터. 다른 구조는 논의 후 (9장)</td></tr>
+<tr><td>데이터 설명</td><td>기본은 넣지 않음. 켜면 <code>DB_schema</code>(table과 column 설명, 값 없음; <code>harness.description</code>)</td><td>가장 vanilla한 기본 (2026-11-30). 이전 실험에서는 schema 유무로 변수 선택 F1이 거의 같았다 (0.47, 0.46)</td></tr>
+<tr><td>지시문 위치</td><td>파일 (Claude Code <code>CLAUDE.md</code>, Codex와 OpenCode <code>AGENTS.md</code>)</td><td>harness마다 기본으로 쓰는 방식</td></tr>
+<tr><td>반복 수</td><td>cell마다 3회, 같은 서버에서 하나씩 차례로 (2026-12-13부터, R1은 동시에)</td><td>변동을 보기 위한 최소. 차례로 돌려야 반복마다 GPU 시간을 따로 잴 수 있다</td></tr>
+<tr class="group"><td colspan="3">Harness와 서버</td></tr>
+<tr><td>최대 출력 token</td><td>모델 호출 한 번에 32k (2026-12-01부터, 그전 16k)</td><td>기술 설정, 연구 질문과 무관</td></tr>
+<tr><td>도구 출력 상한, 오래된 도구 출력 정리</td><td>harness 기본값</td><td>기술 설정, harness 고유 동작으로 둔다</td></tr>
+<tr><td>Codex 자체 sandbox</td><td>끔</td><td>바깥 sandbox 하나로 세 harness 조건을 같게</td></tr>
+<tr><td>Harness 공통</td><td>웹 도구 끔, 권한 확인 없이 실행, 자동 업데이트·telemetry 끔, 모든 모델 이름을 served model로</td><td>오프라인 sandbox에서 돌리기 위한 조건</td></tr>
+<tr><td>Sampling</td><td>temperature 0, 모든 harness의 모든 요청에 (host proxy와 bridge가 넣음; 2026-12-13부터, R1은 서버 기본값 = 모델의 generation config)</td><td>harness 간 sampling을 같게 하고 무작위성을 줄이려고. harness는 sampling 값을 보내지 않는다</td></tr>
+<tr><td>Reasoning effort</td><td>모델 chat template의 기본값 (Qwen3.8 xhigh, GLM-5.2 Max). Claude Code가 보내는 값은 proxy가 지움</td><td>Codex·OpenCode는 effort를 보내지 않음. harness마다 다르면 harness 비교가 섞임</td></tr>
+<tr><td>vLLM</td><td>세 모델 같은 버전, prefix caching 켬, 모델 revision 고정</td><td>모델 간 비교를 공정하게</td></tr>
+<tr><td>서버 context</td><td>세 모델 모두 256k (harness에 알리는 값과 같음)</td><td>11-30 실행에서 harness에 알린 context를 넘은 요청이 하나도 없었다(Claude Code 최대 102k / 128k)</td></tr>
+<tr class="group"><td colspan="3">채점 (채점하는 구조를 쓸 때)</td></tr>
+<tr><td>M1 judge</td><td>모든 cell에서 Qwen3.8-27B</td><td>실행 모델이 자기 결과를 채점하지 않게, 모델 간 같은 기준으로</td></tr>
+</table>
+</div>
+
+<h2 id="run">7. 돌리는 방식</h2>
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 260" role="img" aria-label="주 실험은 harness 3개와 local model 3개의 9개 cell을 각 3회 돌리고, 그다음 기준 cell에서 context와 compaction, 작업노트, thinking, subagent, 예산을 한 축씩 바꾼다.">
+<text class="b" x="20" y="24">주 실험: harness × local model, cell마다 3회</text>
+<text class="b" x="200" y="52" text-anchor="middle">Qwen3.8-27B</text>
+<text class="b" x="320" y="52" text-anchor="middle">Gemma 4 31B</text>
+<text class="b" x="440" y="52" text-anchor="middle">GLM-5.2</text>
+<text class="small" x="200" y="68" text-anchor="middle">2 × H100</text>
+<text class="small" x="320" y="68" text-anchor="middle">2 × H100</text>
+<text class="small" x="440" y="68" text-anchor="middle">8 × H200</text>
+<text x="20" y="105">Claude Code</text>
+<text x="20" y="155">Codex</text>
+<text x="20" y="205">OpenCode</text>
+<rect class="acc" x="145" y="80" width="110" height="40" rx="6"/><text x="200" y="105" text-anchor="middle">cell 0</text>
+<rect class="box" x="265" y="80" width="110" height="40" rx="6"/><text x="320" y="105" text-anchor="middle">cell 1</text>
+<rect class="box" x="385" y="80" width="110" height="40" rx="6"/><text x="440" y="105" text-anchor="middle">cell 2</text>
+<rect class="acc" x="145" y="130" width="110" height="40" rx="6"/><text x="200" y="155" text-anchor="middle">cell 3</text>
+<rect class="box" x="265" y="130" width="110" height="40" rx="6"/><text x="320" y="155" text-anchor="middle">cell 4</text>
+<rect class="box" x="385" y="130" width="110" height="40" rx="6"/><text x="440" y="155" text-anchor="middle">cell 5</text>
+<rect class="acc" x="145" y="180" width="110" height="40" rx="6"/><text x="200" y="205" text-anchor="middle">cell 6</text>
+<rect class="box" x="265" y="180" width="110" height="40" rx="6"/><text x="320" y="205" text-anchor="middle">cell 7</text>
+<rect class="box" x="385" y="180" width="110" height="40" rx="6"/><text x="440" y="205" text-anchor="middle">cell 8</text>
+<text class="small" x="20" y="246">파란 칸은 지금 환경에서 바로, 나머지는 새 vLLM 환경을 만든 뒤</text>
+
+<text class="b" x="540" y="24">그다음: 기준 cell에서 축 하나씩</text>
+<rect class="acc" x="664" y="112" width="150" height="52" rx="8"/>
+<text class="b" x="739" y="134" text-anchor="middle">기준 cell</text>
+<text class="small" x="739" y="152" text-anchor="middle">나머지는 모두 기본값</text>
+<rect class="box" x="530" y="48" width="118" height="38" rx="6"/><text x="589" y="72" text-anchor="middle">3 context·compaction</text>
+<rect class="box" x="530" y="119" width="118" height="38" rx="6"/><text x="589" y="143" text-anchor="middle">4 작업노트</text>
+<rect class="box" x="530" y="190" width="118" height="38" rx="6"/><text x="589" y="214" text-anchor="middle">5 thinking</text>
+<rect class="box" x="840" y="78" width="118" height="38" rx="6"/><text x="899" y="102" text-anchor="middle">6 subagent</text>
+<rect class="box" x="840" y="160" width="118" height="38" rx="6"/><text x="899" y="184" text-anchor="middle">7 예산</text>
+<line class="ln" x1="648" y1="67" x2="664" y2="120"/>
+<line class="ln" x1="648" y1="138" x2="664" y2="138"/>
+<line class="ln" x1="648" y1="209" x2="664" y2="156"/>
+<line class="ln" x1="814" y1="126" x2="840" y2="97"/>
+<line class="ln" x1="814" y1="150" x2="840" y2="179"/>
+<text class="small" x="540" y="246">축마다 값 2~3개. 모든 조합(factorial)은 돌리지 않는다</text>
+</svg>
+</div>
+<figcaption>축이 7개이고 값이 2~3개씩이면 모든 조합은 수천 cell이 되어 돌릴 수 없다. 그래서 축마다 기본값을 정해 두고, 주 실험(9 cell × 3회 = episode 27개)으로 harness와 모델을 비교한 뒤, 기준 cell(예: Claude Code × Qwen3.8, 결과를 보고 1~2개)에서 우선순위대로 한 축씩 바꾼다.</figcaption>
+</figure>
+<pre><code># experiments/harness_x_model.toml (주 실험)
+task = "icc_recurrence"
+workflow = "single"          # 작업 구조: 고정
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 3
+
+[matrix]                     # 실행 설정: 축
+harness = ["claude_code", "codex", "opencode"]
+model = ["qwen38_27b", "gemma4_31b", "glm52"]
+# ablation은 축 하나만, 예를 들어
+# "harness.context_window" = [131072]</code></pre>
+
+<h2 id="measure">8. 측정</h2>
+<div class="cols">
+<div>
+<h3>환자 단위 결과</h3>
+<ul>
+<li>테이블에 들어간 환자와 gold cohort(포함 196, 제외 26)의 confusion matrix</li>
+<li><b>Sensitivity</b>: gold 포함 환자 중 남긴 비율</li>
+<li><b>Specificity</b>: gold 제외 환자 중 뺀 비율</li>
+<li><b>F1</b>. 전원을 남기면 sensitivity 1, specificity 0, F1 0.938</li>
+<li>반복마다 테이블이 있는지, 행·열 수</li>
+</ul>
+<p>변수 선택(M1), 선정 기준, 값 정확도는 지금 계산하지 않는다. 작업 구조와 중간 산출물이 정해지면 다시 붙인다.</p>
+</div>
+<div>
+<h3>Failure 신호 (episode마다, 개수만)</h3>
+<ul>
+<li>시간 초과, 출력 없이 스스로 종료, 빠진 출력 파일</li>
+<li>모델 호출, 도구 호출, 도구 오류, subagent 호출</li>
+<li>compaction, context 초과, HTTP 오류</li>
+<li>세 번 이상 반복한 명령, 읽은 도구 출력 길이</li>
+</ul>
+<p>Trace 원문은 Claude가 읽을 수 있게 export한다. Failure 유형 분류는 나중.</p>
+</div>
+<div class="new">
+<h3>사용량 (새로 기록)</h3>
+<ul>
+<li>걸린 시간, GPU 종류와 수, <b>GPU-hour</b> (GPU 수 × 시간)</li>
+<li>입력 token, 생성 token, prefix cache 적중률, 모델 요청 수</li>
+<li>job마다 모델 서버가 뜨는 데 걸린 시간</li>
+<li>episode마다 시간과 turn, harness가 보고한 token</li>
+</ul>
+<p>vLLM 서버의 counter를 stage 시작과 끝에 읽어 harness와 무관하게 같은 방식으로 센다. 환자 데이터가 없어 그대로 공유할 수 있다. "이 정도 작업에 GPU 몇 시간"을 cell마다 보여 준다.</p>
+</div>
+</div>
+
+<h2 id="structure">9. 논의 중: 작업 구조</h2>
+<div class="note"><b>아직 정하지 않음.</b> A·B 두 단계로 나눠 시키는 것과 meta-prompter가 단계별 prompt를 써 주는 것은 "agent를 이렇게 쓰는 게 좋다"는 주장의 일부라 그 자체로 검증해야 한다. 지금은 가장 단순한 구조(한 세션, 요청 원문)를 기본으로 두고, 아래 후보는 논의 후에 붙인다. 코드에서는 workflow config 하나를 추가하는 일이다. 어떤 지표로 비교할지는 그때 중간 산출물과 함께 정한다.</div>
+<div class="scroll">
+<table>
+<tr><th>후보</th><th>세션</th><th>agent가 받는 prompt</th><th>코드</th></tr>
+<tr><td>한 세션, 요청 원문 (지금 기본)</td><td>1</td><td>요청 원문</td><td><code>single</code> <span class="chip done">있음</span></td></tr>
+<tr><td>한 세션, 단계 지시</td><td>1</td><td>요청 원문 + "변수와 기준을 먼저, 그다음 cohort" 같은 짧은 지시</td><td><span class="chip later">지시 문구 추가 필요</span></td></tr>
+<tr><td>두 세션 A → B</td><td>2, 프로그램이 순서 강제</td><td>요청 원문 (단계별 출력 형식만 다름)</td><td><code>ab</code> <span class="chip done">있음</span></td></tr>
+<tr><td>두 세션 + meta-prompter</td><td>2</td><td>Claude Opus 5.5가 요청과 schema로 쓴 단계별 상세 prompt</td><td><code>ab_opus55</code> <span class="chip warn">API key 필요</span></td></tr>
+</table>
+</div>
+
+<h2 id="models">10. Local LLM</h2>
+<div class="scroll">
+<table>
+<tr><th>모델</th><th>구조</th><th>서버 context</th><th>GPU (cell당)</th><th>가중치</th><th>상태</th></tr>
+<tr><td>Qwen3.8-27B</td><td>dense 27B, hybrid attention</td><td class="num">256k</td><td class="num">2 × H100</td><td>받음, revision 고정</td><td><span class="chip done">서빙 확인</span></td></tr>
+<tr><td>Gemma 4 31B</td><td>dense 31B</td><td class="num">256k</td><td class="num">2 × H100</td><td>받음 (62.6GB), revision 고정</td><td><span class="chip done">서빙 확인</span></td></tr>
+<tr><td>GLM-5.2</td><td>MoE 약 753B, active 약 40B, FP8</td><td class="num">256k</td><td class="num">8 × H200</td><td>받음 (755.7GB), revision 고정</td><td><span class="chip done">서빙 확인</span></td></tr>
+</table>
+</div>
+<p>세 모델 모두 thinking을 켜고, vLLM 0.33.0 환경 하나에서 같은 버전으로 서빙한다(2026-11-30 구성). 세 모델 모두 도구 호출, reasoning 분리, prefix cache를 확인했다. 서버가 뜨는 데 9~12분 걸린다(GLM-5.2는 처음 읽을 때 20~25분). GLM-5.2는 배포 가이드의 노드 한 대 권장값인 128k로 띄웠다가, 2026-12-01부터 다른 모델과 같은 256k로 띄운다(모델 자체 최대 1M). KV cache가 약 44.6만 token이라 256k 요청이 동시에 1.7개 들어간다. 반복은 하나씩 차례로 돌아 한 episode만 서버를 쓰므로, 꽉 찬 요청에 subagent가 겹칠 때만 vLLM이 하나를 잠시 미룬다(느려질 뿐 오류는 아님).</p>
+</main>
+<script>
+(function () {
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.getElementById("theme").addEventListener("click", () => { root.dataset.theme = dark() ? "light" : "dark"; });
+})();
+</script>
+</body>
+</html>

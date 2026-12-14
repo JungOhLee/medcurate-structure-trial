@@ -1,0 +1,13 @@
+# A short check that a harness and model combination runs on a GPU node: the main experiment's cells with one repeat,
+# capped at one hour. Pick cells with CELLS (same numbering as harness_x_model: 0, 3, 6 are Qwen3.8).
+task = "icc_recurrence"
+workflow = "vanilla"
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 1
+sbatch_time = "02:00:00"
+
+[matrix]
+harness = ["claude_code", "codex", "opencode"]
+model = ["qwen38_27b", "gemma4_31b", "glm52"]
+"harness.timeout_s" = [3600]

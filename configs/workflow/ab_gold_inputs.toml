@@ -1,0 +1,7 @@
+# Stage B alone, given the gold variables and the gold criteria (needs the task's gold criteria file).
+prompt = "request"
+
+[[stage]]
+id = "B"
+mode = "stage_b"
+inputs = { variables = "gold", criteria = "gold" }

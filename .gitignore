@@ -1,0 +1,37 @@
+# Run outputs hold patient data (agent traces and curated tables): never commit them.
+runs/
+m1/
+m2_ids/
+
+# Private data: only data/README.md and the checksum files are tracked
+data/*
+!data/README.md
+!data/*.sha256
+
+# Internal notes and reports: kept locally, not shared
+CLAUDE.md
+CLAUDE.local.md
+reports/
+
+# Machine-specific paths
+local/*
+!local/paths.env.example
+
+# Private data must never enter the repository
+*.csv
+!tests/fixtures/**/*.csv
+*.xlsx
+*.parquet
+
+# Binaries and caches
+vendor/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Git worktrees for parallel work
+.worktrees/

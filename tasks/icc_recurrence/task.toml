@@ -1,0 +1,37 @@
+# Resectable intrahepatic cholangiocarcinoma: post-operative recurrence cohort curation.
+# The raw data and the gold table are private hospital extracts; only their column names appear in this repository.
+# Design decisions: docs/design.md (mirrors the Notion page "Baseline experiment with private data (261108)").
+
+[task]
+name = "icc_recurrence"
+title = "Resectable iCCA post-operative recurrence: clinical cohort curation"
+prompt = "prompt.md"              # the user's request, verbatim (Korean); {{raw_mount}} is the data path
+default_description = "DB_schema"
+
+[task.descriptions]
+DB_overall = "descriptions/DB_overall.md"   # file list only (lower bound)
+DB_schema = "descriptions/DB_schema.md"     # schema only (baseline): tables, grain, key, column glosses, structural caveats
+
+[data]
+raw_dir = "${MEDCUR_ICC_RAW_DIR}" # host directory with the six raw CSV files
+raw_mount = "/data/raw"           # where the sandbox sees it (read-only)
+
+[contract]
+id_column = "연구별 환자 ID"       # first column of cohort.csv
+
+[gold]                            # read by the scorer only; never mounted into the sandbox
+csv = "${MEDCUR_ICC_GOLD_CSV}"
+id_column = "ID"
+include_column = "Exclusion"      # final cohort = rows whose Exclusion is in include_values
+include_values = ["0", ""]        # an empty flag means not excluded (decided 2026-11-08)
+exclude_values = ["1"]            # any other value stops the scorer; check with `medcurate gold-check`
+variables = "gold_variables.toml"
+
+[agent]
+context = "claude_md"             # the data description goes into /workspace/CLAUDE.md
+max_turns = 1000
+timeout_s = 21600
+
+[leakage]
+# Gold-label words that are genuine raw column names, so the description may contain them.
+allow = ["BMI", "imaging"]

@@ -1,0 +1,13 @@
+# Two sessions in a fixed order (under discussion, not used by the main experiment): stage A decides the variables
+# and the eligibility criteria, stage B builds the cohort from A's files. Each gets the request verbatim.
+# An input's source is an earlier stage id or "gold" (gold variables now; gold criteria once the task has them).
+prompt = "request"
+
+[[stage]]
+id = "A"
+mode = "stage_a"
+
+[[stage]]
+id = "B"
+mode = "stage_b"
+inputs = { variables = "A", criteria = "A" }

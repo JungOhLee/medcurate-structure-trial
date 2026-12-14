@@ -1,0 +1,14 @@
+[[variable]]
+key = "bmi"
+column = "BMI"
+group = "demographics"
+
+[[variable]]
+key = "tumor_size"
+column = "Tumor Size (milimeter)"
+group = "pathology"
+
+[[variable]]
+key = "recurrence"
+column = "Recurrence (1=Positive, 0=Negative)"
+group = "outcome"

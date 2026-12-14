@@ -1,0 +1,6 @@
+kind = "llm"                 # used by workflow ab_opus55; prompt sets written once (medcurate metaprompt)
+model = "claude-opus-5-5"    # Anthropic Messages API; thinking is always on for this model
+effort = "high"              # output_config.effort (this model's default is medium)
+max_tokens = 64000           # streamed
+n_prompts = 3                # one set per repeat
+attempts = 3                 # tries per set until the reply parses

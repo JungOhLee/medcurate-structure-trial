@@ -1,0 +1,3 @@
+# Only for writing the meta-prompts (medcurate metaprompt), in its own venv: the main env is mounted into every
+# sandbox, so it stays without this package.
+anthropic==2.8.0

@@ -1,0 +1,21 @@
+# Temperature run (user, 2026-12-13): temperature 0 against each model's recommended sampling, on every harness and
+# model, all else at the base setting (vanilla, no data description, subagents on, 256k, thinking at its highest,
+# 32k output, repeats one at a time). Cells 0-8: temperature 0 (the configs' sampling); 9-17: the server's defaults, i.e.
+# each model's generation_config.json, which equals its model card's recommendation (Qwen3.8 temperature 1.0, top_p
+# 0.95, top_k 20; Gemma 4 1.0 / 0.95 / 64; GLM-5.2 1.0 / 0.95). Within each half: claude_code, codex, opencode, each
+# on qwen38_27b, gemma4_31b, glm52 (GLM-5.2 cells: 2, 5, 8, 11, 14, 17, on 8 x H200).
+task = "icc_recurrence"
+workflow = "vanilla"
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 3
+sbatch_time = "20:00:00"                     # repeats one after another: 3 x 6 h + server start + scoring
+
+[matrix]
+harness = ["claude_code", "codex", "opencode"]
+model = ["qwen38_27b", "gemma4_31b", "glm52"]
+
+[[variant]]                                   # temperature 0
+
+[[variant]]                                   # the model's recommended sampling
+"model.sampling" = {}

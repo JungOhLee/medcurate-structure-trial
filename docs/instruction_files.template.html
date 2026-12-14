@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agent 지시 파일</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Same tokens as the other docs pages; one reading column, the instruction text beside its Korean gloss, a colour per part of the file. */
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a65; --line: #d9d6cf; --card: #ffffff;
+  --accent: #2f6fd0; --accent-soft: #e8eff9; --code: #f2f0eb;
+  --p-env: #3f7d5c; --p-out: #2f6fd0; --p-data: #9a6b1f; --p-notes: #7d5aa8;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+    --accent: #7aa7ec; --accent-soft: #1e2938; --code: #23231f;
+    --p-env: #79c49a; --p-out: #7aa7ec; --p-data: #e0b265; --p-notes: #b99be0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+  --accent: #7aa7ec; --accent-soft: #1e2938; --code: #23231f;
+  --p-env: #79c49a; --p-out: #7aa7ec; --p-data: #e0b265; --p-notes: #b99be0;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.6 var(--font-body); }
+main { max-width: 1080px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { font-size: 26px; margin: 0 0 4px; text-wrap: balance; }
+h2 { font-size: 19px; margin: 44px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); text-wrap: balance; }
+h3 { font-size: 15px; margin: 22px 0 6px; }
+p, li { max-width: 78ch; }
+.sub, .muted { color: var(--muted); }
+.sub { margin: 0 0 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 14px 0 6px; }
+nav a, main a { color: var(--accent); text-decoration: none; }
+a:focus-visible, .toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, pre { font-family: var(--font-mono); font-size: 12.5px; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+pre { margin: 0; background: var(--code); padding: 12px 14px; border-radius: 0 8px 8px 0; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+blockquote.quote { margin: 8px 0 14px; padding: 10px 14px; background: var(--card); border-left: 3px solid var(--accent); max-width: 78ch; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code); font-weight: 600; }
+tr.now td { background: var(--accent-soft); }
+.scroll { overflow-x: auto; }
+figure { margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+svg { width: 100%; min-width: 760px; height: auto; display: block; color: var(--fg); }
+svg text { font-family: var(--font-body); fill: currentColor; font-size: 12px; }
+svg .small { font-size: 11px; fill: var(--muted); }
+svg .mono { font-family: var(--font-mono); font-size: 11.5px; }
+svg .b { font-weight: 600; font-size: 13px; }
+svg .box { fill: var(--card); stroke: var(--line); stroke-width: 1.2; }
+svg .frame { fill: none; stroke: currentColor; stroke-width: 1.2; }
+svg .band { fill: var(--card); stroke-width: 2; }
+svg .band.env { stroke: var(--p-env); } svg .band.out { stroke: var(--p-out); }
+svg .band.data { stroke: var(--p-data); } svg .band.opt { stroke-dasharray: 5 4; } svg .band.notes { stroke: var(--p-notes); stroke-dasharray: 5 4; }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .head { fill: currentColor; }
+/* the share of each part in the file */
+.bar { display: flex; height: 18px; border-radius: 4px; overflow: hidden; margin: 14px 0 8px; gap: 2px; background: var(--bg); }
+.seg { display: block; height: 100%; min-width: 3px; }
+.seg.env, .sw.env { background: var(--p-env); } .seg.out, .sw.out { background: var(--p-out); }
+.seg.data, .sw.data { background: var(--p-data); } .seg.notes, .sw.notes { background: var(--p-notes); }
+.seg.opt, .sw.opt { opacity: .35; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; }
+/* instruction text beside its gloss */
+.rows { display: grid; gap: 12px; margin: 12px 0; }
+.row { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.min0 { min-width: 0; }
+.row .src { border-left: 4px solid var(--line); }
+.row.env .src { border-color: var(--p-env); } .row.out .src { border-color: var(--p-out); }
+.row.data .src { border-color: var(--p-data); } .row.notes .src { border-color: var(--p-notes); }
+.tag { font-size: 11.5px; letter-spacing: .03em; font-weight: 600; padding: 3px 10px; background: var(--code); }
+.row.env .tag { color: var(--p-env); } .row.out .tag { color: var(--p-out); }
+.row.data .tag { color: var(--p-data); } .row.notes .tag { color: var(--p-notes); }
+.gloss { font-size: 14px; }
+.gloss p, .gloss ul { margin: 4px 0 8px; }
+.gloss ul { padding-left: 18px; }
+@media (max-width: 760px) { .row { grid-template-columns: minmax(0, 1fr); } }
+.toggle { position: fixed; top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
+  font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+</style>
+</head>
+<body>
+<button class="toggle" id="theme" type="button">밝게/어둡게</button>
+<main>
+<h1>Agent 지시 파일</h1>
+<p class="sub">기본 workflow <code>vanilla</code>에서 agent가 받는 지시 파일이 무엇으로 만들어지고 무엇을 말하는지. 아래 전문은 <code>icc_recurrence</code> task에서 agent가 받는 그대로다(2026-11-30, branch <code>exp/baseline</code> + PR #13). Cell 하나가 도는 전체 흐름은 <a href="baseline_workflow.html">baseline_workflow.html</a>.</p>
+
+<nav>
+<a href="#overview">1. 한눈에</a><a href="#text">2. 전문과 뜻</a><a href="#optional">2-2. 켤 때만 들어가는 부분</a><a href="#build">3. 어떻게 만드나</a>
+<a href="#workflows">4. Workflow별로 다른 부분</a><a href="#harness">5. Harness에 들어가는 자리</a><a href="#not">6. 주지 않는 것</a>
+</nav>
+
+<h2 id="overview">1. 한눈에</h2>
+<p>Agent가 받는 글은 두 가지다. 연구자의 요청 원문(prompt, {{PROMPT_CHARS}}자)과 지시 파일 하나(<code>CLAUDE.md</code> 또는 <code>AGENTS.md</code>). <b>기본 지시 파일은 작업 환경과 출력 요구 두 부분뿐</b>이다({{LINES}}줄, {{TOTAL}}자). 출력 요구는 한 문장이다. 데이터 설명(<code>DB_schema</code>)과 작업노트는 설정으로 켤 때만 들어가고, 둘 다 켜면 파일이 {{FULL_LINES}}줄, {{FULL_TOTAL}}자가 된다. 그중 대부분이 데이터 설명이다. 막대는 둘 다 켰을 때의 구성이고, 진한 부분이 기본이다.</p>
+{{BAR}}
+{{LEGEND}}
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 980 300" role="img" aria-label="원본 파일 environment.md와 outputs.md가 기본 지시 파일이 되고, 켤 때만 work_notes.md와 DB_schema.md가 더해지며, 지시 파일은 Claude Code에서는 CLAUDE.md, Codex와 OpenCode에서는 AGENTS.md로 들어가며, 연구 요청 원문은 따로 prompt로 전달된다.">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="head"/></marker></defs>
+<text class="small" x="20" y="24">원본 파일 (저장소)</text>
+<rect class="box" x="20" y="40" width="230" height="44" rx="6"/>
+<text class="mono" x="34" y="60">environment.md</text><text class="small" x="34" y="76">모든 task 공통</text>
+<rect class="box" x="20" y="100" width="230" height="44" rx="6"/>
+<text class="mono" x="34" y="120">outputs.md</text><text class="small" x="34" y="136">모든 task 공통, 한 문장</text>
+<rect class="box" x="20" y="160" width="230" height="44" rx="6" stroke-dasharray="5 4"/>
+<text class="mono" x="34" y="180">work_notes.md</text><text class="small" x="34" y="196">실험 축, 켤 때만</text>
+<rect class="box" x="20" y="220" width="230" height="44" rx="6" stroke-dasharray="5 4"/>
+<text class="mono" x="34" y="240">DB_schema.md</text><text class="small" x="34" y="256">task(데이터)마다, 켤 때만</text>
+
+<rect class="frame" x="320" y="28" width="350" height="250" rx="10"/>
+<text class="b" x="336" y="22">지시 파일 (기본 {{LINES}}줄)</text>
+<rect class="band env" x="336" y="40" width="318" height="44" rx="6"/>
+<text class="mono" x="350" y="60"># Working environment</text><text class="small" x="350" y="76">작업 환경</text>
+<rect class="band out" x="336" y="100" width="318" height="44" rx="6"/>
+<text class="mono" x="350" y="120"># Required outputs</text><text class="small" x="350" y="136">제목은 코드가 붙임 · 출력 요구</text>
+<rect class="band notes" x="336" y="160" width="318" height="44" rx="6"/>
+<text class="mono" x="350" y="180"># Work notes</text><text class="small" x="350" y="196">켤 때만 이 자리에</text>
+<rect class="band data opt" x="336" y="220" width="318" height="44" rx="6"/>
+<text class="mono" x="350" y="240"># Data description</text><text class="small" x="350" y="256">켤 때만 이 자리에 · 제목은 코드가 붙임</text>
+<line class="ln" x1="250" y1="62" x2="334" y2="62" marker-end="url(#a1)"/>
+<line class="ln" x1="250" y1="122" x2="334" y2="122" marker-end="url(#a1)"/>
+<line class="ln dash" x1="250" y1="182" x2="334" y2="182" marker-end="url(#a1)"/>
+<line class="ln dash" x1="250" y1="242" x2="334" y2="242" marker-end="url(#a1)"/>
+
+<rect class="box" x="720" y="60" width="240" height="96" rx="8"/>
+<text class="b" x="736" y="84">harness가 읽는 파일</text>
+<text class="mono" x="736" y="108">/workspace/CLAUDE.md</text><text class="small" x="736" y="124">Claude Code</text>
+<text class="mono" x="736" y="142">/workspace/AGENTS.md</text><text class="small" x="880" y="142">Codex, OpenCode</text>
+<line class="ln" x1="670" y1="108" x2="718" y2="108" marker-end="url(#a1)"/>
+<rect class="box" x="720" y="196" width="240" height="62" rx="8"/>
+<text class="b" x="736" y="220">연구 요청 원문</text>
+<text class="small" x="736" y="240">prompt로 따로 전달 (아래 인용)</text>
+</svg>
+</div>
+<figcaption>실선이 기본, 점선이 켤 때만 들어가는 부분이다. 원본 파일 맨 앞의 HTML 주석(관리자용 메모)은 지우고, <code>{{…}}</code> 자리를 채워 이어 붙인다. 세 harness와 세 모델이 글자 하나 다르지 않은 같은 파일을 받는다.</figcaption>
+</figure>
+<p><b>함께 받는 연구 요청 원문</b> (prompt, 데이터 경로 자리만 <code>/data/raw</code>로 채움):</p>
+<blockquote class="quote">{{PROMPT}}</blockquote>
+
+<h2 id="text">2. 전문과 뜻</h2>
+<p>기본 지시 파일 전문이다. 왼쪽이 agent가 받는 원문(영어), 오른쪽이 그 뜻이다. 색은 1장의 부분과 같다.</p>
+<div class="rows">
+{{ROWS}}
+</div>
+<h3 id="optional">2-2. 켤 때만 들어가는 부분</h3>
+<p>실험 설정으로 켜면 출력 요구 뒤에 이 순서로 붙는다. 둘 다 기본은 꺼져 있다.</p>
+<div class="scroll"><table>
+<tr><th>부분</th><th>켜는 설정</th><th>원본 파일</th></tr>
+<tr><td>작업노트</td><td><code>harness.work_notes = true</code></td><td><code>src/medcurate/templates/work_notes.md</code></td></tr>
+<tr><td>데이터 설명</td><td><code>harness.description = "DB_schema"</code></td><td><code>tasks/icc_recurrence/descriptions/DB_schema.md</code> (파일 목록만 주는 <code>"DB_overall"</code>도 있음)</td></tr>
+</table></div>
+<div class="rows">
+{{NOTES_ROW}}
+{{DATA_ROWS}}
+</div>
+
+<h2 id="build">3. 어떻게 만드나</h2>
+<div class="scroll">
+<table>
+<tr><th>부분</th><th>원본 파일</th><th>누가, 어떻게 썼나</th><th>바뀌는 단위</th></tr>
+<tr><td>작업 환경</td><td><code>src/medcurate/templates/environment.md</code></td><td>우리가 쓴 고정 문구. 다른 workflow가 쓰는 <code>environment_log.md</code>에서 두 가지를 뺐다: 쓸 수 있는 Python 패키지 줄, "모호하면 log에 적고" 한 구절(vanilla는 log를 요구하지 않으므로).</td><td>모든 task 공통</td></tr>
+<tr><td>출력 요구</td><td><code>src/medcurate/templates/outputs.md</code></td><td>우리가 쓴 한 문장. 2026-11-30 결정: 가장 vanilla하게, 최종 table 하나만.</td><td>모든 task 공통</td></tr>
+<tr><td>작업노트 (켤 때만)</td><td><code>src/medcurate/templates/work_notes.md</code></td><td>우리가 쓴 고정 문구.</td><td>모든 task 공통</td></tr>
+<tr><td>데이터 설명 (켤 때만)</td><td><code>tasks/icc_recurrence/descriptions/DB_schema.md</code></td><td>CSV header만 보고, 연구 질문을 모르는 데이터팀이 쓰듯 작성했다. 값은 보지 않았다(예외 하나: 영상 판독문 넷째 칸이 비어 있다는 것). Gold 변수 이름의 단어가 들어가면 <code>medcurate lint</code>가 막는다.</td><td>데이터(task)마다</td></tr>
+<tr><td>연구 요청 (prompt, 지시 파일 밖)</td><td><code>tasks/icc_recurrence/prompt.md</code></td><td>연구자가 쓴 요청 원문 그대로.</td><td>task마다</td></tr>
+</table>
+</div>
+<h3>조립 규칙</h3>
+<ul>
+<li>순서는 작업 환경 → 출력 요구 → (작업노트) → (데이터 설명). 기본은 앞의 둘뿐이다.</li>
+<li><code># Required outputs</code>와 <code># Data description</code> 제목은 코드가 붙인다. 작업 환경과 작업노트는 파일 안에 제목이 있다.</li>
+<li>이름에 접미사가 없는 <code>environment.md</code>, <code>outputs.md</code>가 기본(vanilla)이다. 다른 workflow는 <code>environment_log.md</code>와 mode별 <code>outputs_&lt;mode&gt;.md</code>를 쓴다.</li>
+<li>각 원본 파일 맨 앞의 HTML 주석은 관리자용 메모라 지운다.</li>
+<li>채우는 자리: <code>{{raw_mount}}</code> → <code>/data/raw</code>, <code>{{output_dir}}</code> → <code>/workspace/output</code>, <code>{{curated_file}}</code> → <code>curated_data.csv</code>.</li>
+<li>완성된 지시 파일과 prompt의 hash를 episode마다 기록해, 조건이 같은지 나중에 확인할 수 있게 한다.</li>
+</ul>
+
+<h2 id="workflows">4. Workflow별로 다른 부분</h2>
+<p>Workflow(정확히는 stage의 mode)에 따라 작업 환경과 출력 요구가 바뀐다. 작업노트와 데이터 설명은 workflow와 상관없이 같은 설정으로 켜고 끈다(기본 꺼짐). 지금 실험은 <code>vanilla</code>만 쓴다.</p>
+<div class="scroll">
+<table>
+<tr><th>Workflow · stage</th><th>mode</th><th>작업 환경</th><th>출력 요구</th><th>지금</th></tr>
+<tr class="now"><td><code>vanilla</code> · main</td><td><code>table</code></td><td><code>environment.md</code> (log 언급 없음)</td><td><code>outputs.md</code>: 최종 table 하나, <code>curated_data.csv</code> (한 문장)</td><td>사용 (기본)</td></tr>
+<tr><td><code>single</code> · main</td><td><code>full</code></td><td><code>environment_log.md</code> (모호하면 log에 적어라)</td><td>파일 네 개와 형식: <code>variables.json</code>(변수마다 정의·출처·방법·값), <code>criteria.json</code>(index date, 포함·제외 기준과 판정 규칙), <code>cohort.csv</code>(최종 cohort 환자당 한 행, 첫 column 환자 ID), <code>curation_log.md</code> (37줄)</td><td>쓰지 않음</td></tr>
+<tr><td><code>ab</code> · A</td><td><code>stage_a</code></td><td><code>environment_log.md</code></td><td>변수 목록과 선정 기준, log. 환자 데이터셋은 만들지 말고, 같은 원본을 가진 다른 사람이 이 두 파일로 만들 수 있게 쓸 것 (36줄)</td><td>쓰지 않음 (논의 중)</td></tr>
+<tr><td><code>ab</code> · B</td><td><code>stage_b</code></td><td><code>environment_log.md</code></td><td><code>/workspace/input/</code>에 있는 A의 변수와 기준을 읽고, 그 변수를 column으로 한 <code>cohort.csv</code>와 <code>variables.json</code>, log (20줄)</td><td>쓰지 않음 (논의 중)</td></tr>
+<tr><td>이전 실험</td><td><code>curate</code>, <code>select</code>, <code>extract</code></td><td><code>environment_log.md</code></td><td>각각 변수·cohort·log 세 파일 / 변수만 / 주어진 변수를 추출</td><td>기록용</td></tr>
+</table>
+</div>
+<p class="muted"><code>ab_opus55</code>는 stage마다 연구 요청 대신 Claude Opus 5.5가 미리 써 둔 prompt를 준다. 지시 파일은 <code>ab</code>와 같다.</p>
+
+<h2 id="harness">5. Harness에 들어가는 자리</h2>
+<p>지시 파일 내용은 세 harness 모두 같지만, harness가 그것을 모델에게 넣는 자리는 다르다. 각 harness의 자체 system prompt는 손대지 않는다(원문은 <a href="baseline_workflow.html#system">baseline_workflow.html 11장</a>).</p>
+<div class="scroll">
+<table>
+<tr><th></th><th>Claude Code</th><th>Codex</th><th>OpenCode</th></tr>
+<tr><td>지시 파일 이름</td><td><code>CLAUDE.md</code>, 스스로 읽음</td><td><code>AGENTS.md</code>, 스스로 읽음</td><td><code>AGENTS.md</code>, 설정(<code>instructions</code>)으로 지정 (sandbox에서는 스스로 읽지 않아서)</td></tr>
+<tr><td>모델에게 들어가는 자리</td><td>첫 user 메시지 안, "Contents of /workspace/CLAUDE.md"로 감쌈</td><td>첫 user 메시지, "AGENTS.md instructions for /workspace" 아래</td><td>harness system prompt의 끝</td></tr>
+<tr><td>연구 요청</td><td>같은 user 메시지의 다음 블록</td><td>두 번째 user 메시지</td><td>user 메시지</td></tr>
+</table>
+</div>
+
+<h2 id="not">6. 주지 않는 것</h2>
+<ul>
+<li>데이터 설명 (기본): 어떤 파일이 있고 column이 무엇인지도 알려 주지 않는다. Agent가 <code>/data/raw</code>를 직접 열어 봐야 한다.</li>
+<li>쓸 수 있는 Python 패키지와 설치가 안 된다는 것 (인터넷이 없다는 것만 알려 준다)</li>
+<li>작업 순서나 단계 (예: 변수와 기준을 먼저 정하고 cohort를 만들라)</li>
+<li>어떤 임상 정보가 어느 table에 있는지, 주의할 함정(시간 창, 자유 텍스트를 읽어야 하는 것)</li>
+<li>선정 기준, 변수 목록, 예시 출력</li>
+<li>테이블의 모양: 한 행이 무엇인지, 최종 cohort 환자만 넣을지, 환자 ID column 이름</li>
+<li>끝내기 전에 무엇을 확인할지</li>
+<li>Gold의 어떤 내용</li>
+</ul>
+</main>
+<script>
+(function () {
+  const root = document.documentElement;
+  const dark = () => root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  document.getElementById("theme").addEventListener("click", () => { root.dataset.theme = dark() ? "light" : "dark"; });
+})();
+</script>
+</body>
+</html>

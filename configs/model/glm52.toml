@@ -1,0 +1,17 @@
+# The largest open model we can serve on one node: MoE about 753B total, 40B active, MIT. FP8 weights about 750 GB.
+# Needs vLLM >= 0.24 (glm47 parsers) and an 8 x H200 node.
+# Weights downloaded and checked against the Hub (2026-11-27, 150 files, 755.7 GB).
+model_id = "zai-org/GLM-5.2-FP8"
+revision = "f33c6dc501ee5a2c7e35155653b1b1abbc320951"
+served_name = "glm52"
+tensor_parallel = 8
+max_model_len = 262144             # same as the other models (2026-12-01; the recipe's single-node setting was 131072).
+                                   # KV cache about 445k tokens on 8 x H200 (fp8, 0.85): 1.7 requests of full length
+thinking = true
+sampling = { temperature = 0.0 }   # into every request of every harness (host proxy, bridge); {} = server defaults
+prefix_caching = true
+tool_call_parser = "glm47"
+reasoning_parser = "glm47"
+extra_args = "--kv-cache-dtype fp8"
+gres = "nvidia_h200:8"
+vllm_env = "llm-endpoint-vllm024"  # vLLM 0.33.0 (serve test job 232786, 2026-11-30)

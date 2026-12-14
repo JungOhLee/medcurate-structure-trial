@@ -1,0 +1,144 @@
+# The reference variables for M1 (variable selection): every gold column except the ID and the cohort flags.
+# `column` must match the gold CSV header exactly (`medcurate gold-check` verifies it, reading the header only).
+# `key` is the stable id that mappings use; `group` is for per-group recall in the report.
+# Mode extract (experiment B) shows the agent each key with its gold label; an optional `definition` is appended.
+
+[[variable]]
+key = "mri_date"
+column = "Date of MRI imaging"
+group = "index_date"
+
+[[variable]]
+key = "histopathology_date"
+column = "Date of Histopathology"
+group = "index_date"
+
+[[variable]]
+key = "age"
+column = "Age (yr)"
+group = "demographics"
+
+[[variable]]
+key = "gender"
+column = "Gender (1=Male, 0=Female)"
+group = "demographics"
+
+[[variable]]
+key = "race"
+column = "Race (1=White, 2=Black, 3=Asian, 4=Other/Unknown)"
+group = "demographics"
+
+[[variable]]
+key = "bmi"
+column = "BMI"
+group = "demographics"
+
+[[variable]]
+key = "ca19_9"
+column = "CA 19-9"
+group = "tumor_marker"
+
+[[variable]]
+key = "cea"
+column = "CEA"
+group = "tumor_marker"
+
+[[variable]]
+key = "afp"
+column = "AFP"
+group = "tumor_marker"
+
+[[variable]]
+key = "cirrhosis"
+column = "Cirrhosis Status (1=Cirrhotic, 0=Non-cirrhotic)"
+group = "liver_background"
+
+[[variable]]
+key = "hbv"
+column = "HBV (1=Positive, 0=Negative)"
+group = "liver_background"
+
+[[variable]]
+key = "hcv"
+column = "HCV (1=Positive, 0=Negative)"
+group = "liver_background"
+
+[[variable]]
+key = "alcoholic_liver_disease"
+column = "Alcoholic Liver Disease (1=Positive, 0=Negative)"
+group = "liver_background"
+
+[[variable]]
+key = "other_liver_disease"
+column = "Other Underlying Liver Disease e.g. PSC, PBC (FREE TEXT)"
+group = "liver_background"
+
+[[variable]]
+key = "tumor_size"
+column = "Tumor Size (milimeter)"
+group = "pathology"
+
+[[variable]]
+key = "histological_grade"
+column = "Histological Grade (1=Grade1, 2=Grade2, 3=Grade3)"
+group = "pathology"
+
+[[variable]]
+key = "lymphatic_invasion"
+column = "Lymphatic Invasion (1=Positive, 0=Negative)"
+group = "pathology"
+
+[[variable]]
+key = "macrovascular_invasion"
+column = "Macrovascular Invasion (1=Positive, 0=Negative)"
+group = "pathology"
+
+[[variable]]
+key = "microvascular_invasion"
+column = "Microvascular Invasion (1=Positive, 0=Negative)"
+group = "pathology"
+
+[[variable]]
+key = "ajcc_t"
+column = "AJCC T Stage (1 to 4)"
+group = "pathology"
+
+[[variable]]
+key = "ajcc_n"
+column = "AJCC N Stage (0 to 1)"
+group = "pathology"
+
+[[variable]]
+key = "ajcc_m"
+column = "AJCC M Stage (0 to 1)"
+group = "pathology"
+
+[[variable]]
+key = "molecular_profiling"
+column = "Molecular Profiling e.g. TP53, KRAS, BRAF, FGFR2 if available (FREE TEXT)"
+group = "pathology"
+
+[[variable]]
+key = "recurrence"
+column = "Recurrence (1=Positive, 0=Negative)"
+group = "outcome"
+
+[[variable]]
+key = "recurrence_date"
+column = "Date of Recurrence"
+group = "outcome"
+
+[[variable]]
+key = "death_date"
+column = "Date of Death"
+group = "outcome"
+
+[[variable]]
+key = "last_followup_date"
+column = "Last F/U Date"
+group = "outcome"
+
+[[variable]]
+key = "death"
+column = "Death"
+group = "outcome"

@@ -1,0 +1,12 @@
+# The main experiment: the three harnesses on the three local models, the default workflow "vanilla" (one session,
+# the request verbatim, only the curated table back), every setting at its default. Cells 0, 3, 6 are Qwen3.8, 1, 4, 7 Gemma 4, 2, 5, 8 GLM-5.2 (8 x H200).
+task = "icc_recurrence"
+workflow = "vanilla"
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 3
+sbatch_time = "20:00:00"                     # repeats one after another: 3 x 6 h + server start + scoring
+
+[matrix]
+harness = ["claude_code", "codex", "opencode"]
+model = ["qwen38_27b", "gemma4_31b", "glm52"]

@@ -1,0 +1,7 @@
+# One session gets the researcher's request verbatim and writes every output (variables, eligibility criteria,
+# cohort, log), which are scored. Was the default until 2026-11-30; the default is now "vanilla".
+prompt = "request"
+
+[[stage]]
+id = "main"
+mode = "full"

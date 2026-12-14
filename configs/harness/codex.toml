@@ -1,0 +1,12 @@
+harness = "codex"
+binary = "${MEDCUR_CODEX_BIN}"     # vendor/x86_64-unknown-linux-musl/bin/codex of the npm package @openai/codex
+version = "0.162.1"
+timeout_s = 21600                  # per episode; Codex has no turn limit
+context_window = 262144            # model_context_window (= every model's server length); compaction at 0.8 of it
+# auto_compact_token_limit = 209715
+max_output_tokens = 32768          # per model call (set by the bridge)
+sandbox_mode = "danger-full-access" # Codex's own sandbox off inside ours; "workspace-write" turns it on
+subagents = true                   # features.multi_agent (Codex's default; on since 2026-12-01)
+# reasoning_effort = "medium"      # by the bridge to the chat template, for every request (subagents too)
+
+[env]

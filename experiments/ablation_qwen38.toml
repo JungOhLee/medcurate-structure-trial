@@ -1,0 +1,17 @@
+# Ablations, one axis at a time, on Qwen3.8 with each harness (priority order in docs/experiment_design_v1.html).
+# Everything else stays at its default; uncomment one axis per submission and keep the rest commented.
+task = "icc_recurrence"
+workflow = "vanilla"
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 3
+sbatch_time = "20:00:00"                     # repeats one after another: 3 x 6 h + server start + scoring
+
+[matrix]
+harness = ["claude_code", "codex", "opencode"]
+"harness.work_notes" = [true]                 # 4. work notes (default off)
+# "harness.description" = ["DB_schema"]       # data description in the instructions (default "none")
+# "harness.context_window" = [131072]         # 3. context told to the harness (default 262144)
+# "model.thinking" = [false]                  # 5. thinking (default on)
+# "harness.subagents" = [false]               # 6. subagents (default on)
+# "harness.timeout_s" = [7200]                # 7. budget (default 6 h)

@@ -1,0 +1,12 @@
+harness = "opencode"
+binary = "${MEDCUR_OPENCODE_BIN}"  # node_modules/opencode-linux-x64/bin/opencode of the npm package opencode-ai
+version = "1.19.5"
+timeout_s = 21600                  # per episode
+context_window = 262144            # the model's limit.context in opencode.json; = every model's server length
+max_output_tokens = 32768          # limit.output, and OPENCODE_EXPERIMENTAL_OUTPUT_TOKEN_MAX (else capped at 32,000)
+compaction = true                  # compaction.auto
+prune = true                       # compaction.prune: clear old tool outputs
+agent = "build"                    # primary agent: build or plan
+subagents = true                   # false removes the task tool (subagents)
+
+[env]

@@ -1,0 +1,4 @@
+﻿연구별 환자 ID,성별,생년월일,병원코드,검사시행일,검사코드,검사명,검사결과
+SYN001,M,1950-01-01,H0,2020-01-10,P1,Synthetic exam,"Synthetic report line 1
+line 2, with a comma"
+SYN002,F,1960-02-02,H0,2020-02-10,P1,Synthetic exam,Synthetic report

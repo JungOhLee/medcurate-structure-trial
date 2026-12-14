@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unified Codebase Design</title>
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1d1b; --muted: #6b6a65; --line: #d9d6cf; --card: #ffffff;
+  --accent: #2f6fd0; --accent-soft: #e8eff9; --warn: #a8501a; --ok: #2e7d4f; --code: #f2f0eb;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+    --accent: #7aa7ec; --accent-soft: #1e2938; --warn: #e39a6a; --ok: #79c495; --code: #23231f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141413; --fg: #ecebe6; --muted: #a3a19a; --line: #3a3936; --card: #1c1c1a;
+  --accent: #7aa7ec; --accent-soft: #1e2938; --warn: #e39a6a; --ok: #79c495; --code: #23231f;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font: 15px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 80px; }
+h1 { font-size: 26px; margin: 0 0 4px; }
+h2 { font-size: 19px; margin: 44px 0 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 15px; margin: 22px 0 6px; }
+p, li { max-width: 78ch; }
+.sub { color: var(--muted); margin: 0 0 18px; }
+.note { border-left: 3px solid var(--warn); background: var(--card); padding: 10px 14px; margin: 14px 0; }
+.note b { color: var(--warn); }
+nav { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 14px 0 6px; }
+nav a { color: var(--accent); text-decoration: none; }
+figure { margin: 16px 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+svg { width: 100%; height: auto; display: block; color: var(--fg); }
+svg text { font-family: inherit; fill: currentColor; }
+svg .small { font-size: 11px; fill: var(--muted); }
+svg .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
+svg .b { font-weight: 600; font-size: 13px; }
+svg .box { fill: var(--card); stroke: currentColor; stroke-width: 1.2; }
+svg .acc { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.6; }
+svg .zone { fill: none; stroke: var(--muted); stroke-width: 1.2; stroke-dasharray: 6 4; }
+svg .host { fill: var(--accent-soft); fill-opacity: .35; stroke: var(--line); }
+svg .ln { stroke: currentColor; stroke-width: 1.3; fill: none; }
+svg .dash { stroke-dasharray: 5 4; }
+svg .hl { stroke: var(--accent); stroke-width: 2; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 10px 0; background: var(--card); }
+th, td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: top; }
+th { background: var(--code); font-weight: 600; }
+.scroll { overflow-x: auto; }
+code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+code { background: var(--code); padding: 1px 4px; border-radius: 4px; }
+pre { background: var(--code); padding: 12px 14px; border-radius: 8px; overflow-x: auto; line-height: 1.45; }
+pre code { background: none; padding: 0; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+.tabs button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg); }
+.tabs button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.chip { display: inline-block; font-size: 12px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line); }
+.done { color: var(--ok); border-color: var(--ok); }
+.next { color: var(--accent); border-color: var(--accent); }
+.later { color: var(--muted); }
+ol.road > li { margin: 8px 0; }
+.toggle { position: fixed; top: 10px; right: 12px; font-size: 12px; padding: 4px 10px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--card); color: var(--fg); cursor: pointer; }
+</style>
+</head>
+<body>
+<button class="toggle" id="theme" type="button">밝게/어둡게</button>
+<main>
+<h1>Unified codebase 설계안</h1>
+<p class="sub">EHR cohort curation을 local model × coding-agent harness로 돌리고, 설정에 따라 어떤 failure가 생기는지 체계적으로 분석하기 위한 공통 코드베이스. 2026-11-27, branch <code>exp/baseline</code>. 진행 단계 1~5 구현 완료. 실행 방법은 README의 "Running a workflow experiment".</p>
+
+<p>실험 설계(작업 구조와 실행 설정, 축 우선순위, 고정하는 것, 측정, local model)만 따로 보려면 <a href="experiment_design_v1.html">experiment_design_v1.html</a>. 2026-11-30부터 기본 workflow는 <code>vanilla</code>(한 세션, 요청 원문, 최종 테이블 <code>curated_data.csv</code> 하나만, 환자 단위만 채점)이고, 아래 1장 그림의 A → B와 meta-prompt는 논의 중인 선택지다. 지금 cell이 도는 방식은 <a href="baseline_workflow.html">baseline_workflow.html</a>.</p>
+
+<div class="note"><b>Workflow는 바뀔 수 있음.</b> Stage 순서와 입출력은 코드가 아니라 <code>configs/workflow/*.toml</code>에서 정의한다. 지금은 A → B 두 단계이고, 두 stage 모두 sandbox 안에서 local model만으로 실행한다.</div>
+
+<nav>
+<a href="#flow">1. 전체 흐름</a><a href="#adapter">2. Harness adapter</a><a href="#iface">3. 인터페이스</a>
+<a href="#sandbox">4. Sandbox</a><a href="#contract">5. Stage 계약</a><a href="#config">6. Config와 실험 matrix</a>
+<a href="#tree">7. 디렉터리</a><a href="#trace">8. Trace와 failure 분석</a><a href="#models">9. Local model</a>
+<a href="#road">10. 진행 순서</a><a href="#open">11. 디스커션</a>
+</nav>
+
+<h2 id="flow">1. 전체 흐름</h2>
+<figure>
+<svg viewBox="0 0 960 332" role="img" aria-label="user query가 meta-prompt를 거쳐 sandbox 안의 Stage A와 Stage B로 가고, 결과가 채점과 trace 분석으로 간다">
+<defs>
+  <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+<rect class="box" x="10" y="125" width="100" height="50" rx="8"/>
+<text x="60" y="155" text-anchor="middle" class="b">user query</text>
+<line class="ln" x1="110" y1="150" x2="138" y2="150" marker-end="url(#ar)"/>
+<rect class="box" x="140" y="100" width="150" height="100" rx="8"/>
+<text x="215" y="126" text-anchor="middle" class="b">0. stage prompt</text>
+<text x="215" y="146" text-anchor="middle" class="small">sandbox 밖 · 데이터 없음</text>
+<text x="215" y="163" text-anchor="middle" class="small">기본: 요청 원문 그대로</text>
+<text x="215" y="180" text-anchor="middle" class="small">선택: Claude Opus 5.5</text>
+<rect class="zone" x="330" y="70" width="190" height="160" rx="10"/>
+<text x="342" y="88" class="small">sandbox</text>
+<rect class="acc" x="350" y="100" width="150" height="70" rx="8"/>
+<text x="425" y="124" text-anchor="middle" class="b">Stage A</text>
+<text x="425" y="143" text-anchor="middle" class="small">harness × local model</text>
+<text x="425" y="160" text-anchor="middle" class="small">/data/raw 읽기 전용</text>
+<text x="425" y="194" text-anchor="middle" class="mono">variables.json</text>
+<text x="425" y="211" text-anchor="middle" class="mono">criteria.json · log.md</text>
+<line class="ln" x1="290" y1="135" x2="348" y2="135" marker-end="url(#ar)"/>
+<text x="319" y="127" text-anchor="middle" class="small">prompt_A</text>
+<path class="ln" d="M215,100 V40 H675 V98" marker-end="url(#ar)"/>
+<text x="445" y="33" text-anchor="middle" class="small">prompt_B</text>
+<rect class="zone" x="580" y="70" width="190" height="160" rx="10"/>
+<text x="592" y="88" class="small">sandbox</text>
+<rect class="acc" x="600" y="100" width="150" height="70" rx="8"/>
+<text x="675" y="124" text-anchor="middle" class="b">Stage B</text>
+<text x="675" y="143" text-anchor="middle" class="small">harness × local model</text>
+<text x="675" y="160" text-anchor="middle" class="small">/data/raw 읽기 전용</text>
+<text x="675" y="200" text-anchor="middle" class="mono">cohort.csv · log.md</text>
+<line class="ln hl" x1="500" y1="135" x2="598" y2="135" marker-end="url(#ar)"/>
+<text x="549" y="127" text-anchor="middle" class="small">A 출력</text>
+<rect class="box dash" x="490" y="262" width="150" height="44" rx="8"/>
+<text x="565" y="281" text-anchor="middle" class="small">gold 변수 · gold criteria</text>
+<text x="565" y="297" text-anchor="middle" class="small">(옵션, 나중에)</text>
+<path class="ln dash" d="M575,262 V155 H598" marker-end="url(#ar)"/>
+<rect class="box" x="800" y="95" width="150" height="112" rx="8"/>
+<text x="875" y="119" text-anchor="middle" class="b">채점 · trace</text>
+<text x="875" y="140" text-anchor="middle" class="small">A: 변수(M1), criteria(나중)</text>
+<text x="875" y="157" text-anchor="middle" class="small">B: cohort(M2), 값(나중)</text>
+<text x="875" y="176" text-anchor="middle" class="small">trace → failure 분석</text>
+<text x="875" y="193" text-anchor="middle" class="small">(Claude 사용 가능)</text>
+<line class="ln" x1="750" y1="135" x2="798" y2="135" marker-end="url(#ar)"/>
+<path class="ln" d="M425,230 V320 H875 V209" marker-end="url(#ar)"/>
+<text x="760" y="313" text-anchor="middle" class="small">A 출력도 채점</text>
+</svg>
+<figcaption>그림은 A → B workflow(<code>ab</code>, <code>ab_opus55</code>)다. 기본 workflow <code>vanilla</code>는 stage 하나(mode <code>table</code>)가 요청 원문을 받아 <code>curated_data.csv</code> 하나만 쓰고, 그 테이블의 환자만 gold cohort와 비교해 채점한다(confusion matrix, sensitivity, specificity, F1). <code>single</code>(mode <code>full</code>)은 <code>variables.json</code>, <code>criteria.json</code>, <code>cohort.csv</code>, log를 모두 쓰고, 채점하는 workflow에서는 각 출력을 그것을 정한 stage에서 가져와 같은 방식으로 채점한다. A → B에서 Stage A와 B는 각각 새 sandbox, 새 harness 세션이고, B의 입력은 기본이 A의 출력이다(gold는 gold criteria가 생긴 뒤). Meta-prompt는 sandbox 밖에서 데이터 없이 돌고, 한 번 만든 세트 3개를 모든 cell이 같이 쓴다.</figcaption>
+</figure>
+
+<h2 id="adapter">2. Harness adapter</h2>
+<p>세 harness는 쓰는 모델 API가 서로 다르다. sandbox 안에는 네트워크가 없으므로, 모든 harness는 sandbox 안의 <code>relay.py</code>(127.0.0.1:8000 → unix socket)로만 밖에 나간다. host 쪽에서 harness별 어댑터가 프로토콜을 맞춰 vLLM으로 보내고, 그 과정에서 모든 모델 호출을 같은 형식으로 기록한다.</p>
+<div class="tabs" role="group" aria-label="harness 선택">
+  <button type="button" data-h="claude" aria-pressed="true">Claude Code</button>
+  <button type="button" data-h="codex" aria-pressed="false">Codex</button>
+  <button type="button" data-h="opencode" aria-pressed="false">OpenCode</button>
+</div>
+<figure>
+<svg viewBox="0 0 960 262" role="img" aria-label="sandbox 안의 harness가 relay와 unix socket을 거쳐 host의 어댑터로, 어댑터가 vLLM으로 요청을 보내고 모든 호출을 기록한다">
+<defs>
+  <marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+<rect class="zone" x="10" y="30" width="410" height="150" rx="10"/>
+<text x="24" y="50" class="small">sandbox · bwrap · 네트워크 없음</text>
+<rect class="host" x="480" y="30" width="470" height="222" rx="10"/>
+<text x="494" y="50" class="small">host · GPU 노드</text>
+<rect class="acc" x="30" y="75" width="140" height="70" rx="8"/>
+<text id="hz-name" x="100" y="104" text-anchor="middle" class="b">Claude Code 2.1.296</text>
+<text id="hz-cmd" x="100" y="124" text-anchor="middle" class="mono">claude -p</text>
+<line class="ln hl" x1="170" y1="110" x2="260" y2="110" marker-end="url(#ar2)"/>
+<text id="hz-proto" x="216" y="101" text-anchor="middle" class="small">Anthropic API</text>
+<text x="216" y="128" text-anchor="middle" class="small">127.0.0.1:8000</text>
+<rect class="box" x="262" y="80" width="138" height="60" rx="8"/>
+<text x="331" y="106" text-anchor="middle" class="b">relay.py</text>
+<text x="331" y="124" text-anchor="middle" class="small">TCP → unix socket</text>
+<line class="ln" x1="400" y1="110" x2="508" y2="110" marker-end="url(#ar2)"/>
+<text x="450" y="100" text-anchor="middle" class="small">unix socket</text>
+<rect class="acc" x="510" y="75" width="180" height="70" rx="8"/>
+<text id="hz-adapter" x="600" y="104" text-anchor="middle" class="b">llm_proxy.py</text>
+<text id="hz-adapter-sub" x="600" y="124" text-anchor="middle" class="small">system 메시지 접기</text>
+<line class="ln hl" x1="690" y1="110" x2="818" y2="110" marker-end="url(#ar2)"/>
+<text id="hz-up" x="754" y="101" text-anchor="middle" class="small">/v1/messages</text>
+<rect class="box" x="820" y="80" width="120" height="60" rx="8"/>
+<text x="880" y="106" text-anchor="middle" class="b">vLLM</text>
+<text x="880" y="124" text-anchor="middle" class="small">local model</text>
+<line class="ln" x1="600" y1="145" x2="600" y2="183" marker-end="url(#ar2)"/>
+<rect class="box" x="510" y="185" width="180" height="50" rx="8"/>
+<text x="600" y="206" text-anchor="middle" class="b">모델 호출 로그</text>
+<text x="600" y="223" text-anchor="middle" class="small">harness와 무관한 공통 trace</text>
+<line class="ln dash" x1="100" y1="145" x2="100" y2="198" marker-end="url(#ar2)"/>
+<rect class="box" x="30" y="200" width="140" height="50" rx="8"/>
+<text id="hz-native" x="100" y="221" text-anchor="middle" class="b">stream-json</text>
+<text id="hz-native-sub" x="100" y="238" text-anchor="middle" class="small">+ subagent 기록</text>
+</svg>
+<figcaption>위 버튼으로 harness를 바꾸면 달라지는 부분(harness, API, host 어댑터, vLLM 엔드포인트, 고유 trace)만 바뀐다. relay, sandbox, vLLM, 공통 로그는 세 harness가 같이 쓴다.</figcaption>
+</figure>
+
+<div class="scroll">
+<table>
+<tr><th></th><th>Claude Code</th><th>Codex</th><th>OpenCode</th></tr>
+<tr><th>버전</th><td>2.1.296 (고정)</td><td>CLI 0.162.1 (고정)</td><td>1.19.5 (고정)</td></tr>
+<tr><th>headless 실행</th><td><code>claude -p "&lt;prompt&gt;" --output-format stream-json</code></td><td><code>codex exec --json</code> (prompt는 stdin), 재개는 <code>codex exec resume</code></td><td><code>opencode run "&lt;prompt&gt;"</code></td></tr>
+<tr><th>모델 API</th><td>Anthropic Messages</td><td>OpenAI Responses (chat은 지원 안 함)</td><td>OpenAI Chat Completions (<code>@ai-sdk/openai-compatible</code>, <code>baseURL</code>)</td></tr>
+<tr><th>host 어댑터</th><td><code>llm_proxy.py</code> → vLLM <code>/v1/messages</code></td><td><code>responses_bridge.py</code>: Responses → Chat 변환, developer 메시지 병합 → vLLM <code>/v1/chat/completions</code></td><td>기록만 하는 proxy → vLLM <code>/v1/chat/completions</code></td></tr>
+<tr><th>설정 주입</th><td>환경변수(모든 모델 변수를 served model로), <code>/workspace/CLAUDE.md</code></td><td>새 <code>CODEX_HOME/config.toml</code></td><td><code>OPENCODE_CONFIG</code> → <code>opencode.json</code></td></tr>
+<tr><th>context · compaction</th><td><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code>(모델에 알려주는 크기), 약 100k/128k에서 compaction</td><td><code>model_context_window</code>, <code>model_auto_compact_token_limit</code>(기본 0.8배)</td><td>model <code>limit.context</code>, <code>compaction.auto</code></td></tr>
+<tr><th>thinking · reasoning</th><td>서버의 thinking on/off</td><td><code>model_reasoning_effort</code> + 서버 thinking</td><td>서버 thinking</td></tr>
+<tr><th>고유 trace</th><td>stream-json trajectory, subagent transcript</td><td><code>--json</code> 이벤트, 세션별 bridge 로그</td><td><code>--format json</code> 이벤트, SQLite 세션 저장소(사용 모델, subagent, compaction)</td></tr>
+<tr><th>자체 sandbox</th><td>없음 (bwrap만)</td><td>있음, 끔 (우리 sandbox만, 고정)</td><td>없음</td></tr>
+<tr><th>현재 상태</th><td><span class="chip done">동작</span> smoke: A ok, B는 1시간 제한까지</td><td><span class="chip done">동작</span> smoke: A가 출력 없이 스스로 종료</td><td><span class="chip done">동작</span> smoke: A ok, B가 출력 없이 스스로 종료. <code>AGENTS.md</code>는 <code>instructions</code>로 명시해야 읽음</td></tr>
+</table>
+</div>
+
+<h3>바꿀 수 있는 설정</h3>
+<p>같은 이름의 설정도 harness마다 뜻이 다르다. 예를 들어 Claude Code는 모델에 알려주는 context 크기만 정하고 compaction 시점은 그 값에서 정해지지만, Codex는 compaction을 시작할 token 수를 직접 정한다. 그래서 ablation 축은 뜻으로 정의하고, harness별 설정값으로 번역해 적용한다. 설정이 있다는 것과 vLLM 뒤에서 실제로 동작한다는 것은 별개라, ablation 전에 짧은 run으로 확인한다.</p>
+<div class="scroll">
+<table>
+<tr><th>축</th><th>Claude Code 2.1.296</th><th>Codex 0.162.1</th><th>OpenCode</th></tr>
+<tr><td>모델에 알려주는 context</td><td><code>CLAUDE_CODE_AUTO_COMPACT_WINDOW</code>, <code>--autocompact</code></td><td><code>model_context_window</code></td><td>model <code>limit.context</code></td></tr>
+<tr><td>compaction 켜기·끄기</td><td><code>DISABLE_AUTO_COMPACT</code>, <code>DISABLE_COMPACT</code></td><td><code>model_auto_compact_token_limit</code>을 크게 (확인 필요)</td><td><code>compaction.auto</code>, <code>OPENCODE_DISABLE_AUTOCOMPACT</code></td></tr>
+<tr><td>compaction 시작 시점</td><td>context 크기로 간접 (128k → 약 100k)</td><td><code>model_auto_compact_token_limit</code></td><td><code>limit.output</code>과 예약분으로 간접</td></tr>
+<tr><td>최대 출력 token</td><td><code>CLAUDE_CODE_MAX_OUTPUT_TOKENS</code></td><td>bridge가 요청마다 <code>max_tokens</code> 적용</td><td>model <code>limit.output</code></td></tr>
+<tr><td>thinking · reasoning</td><td>서버 thinking. <code>--effort</code>, <code>MAX_THINKING_TOKENS</code>는 vLLM 수용 여부 확인 필요</td><td>서버 thinking + <code>model_reasoning_effort</code>, <code>model_reasoning_summary</code></td><td>서버 thinking, 그 외 확인 필요</td></tr>
+<tr><td>subagent</td><td>Agent 도구 끄기, Explore/Plan agent 끄기, 동시 수·깊이 제한, <code>--agents</code></td><td><code>features.multi_agent</code></td><td>General/Explore, agent별 permission, custom agent</td></tr>
+<tr><td>도구 세트</td><td><code>--tools</code>, <code>--allowedTools</code>, <code>--disallowedTools</code></td><td><code>--enable</code>/<code>--disable</code>, <code>web_search</code></td><td><code>permission</code></td></tr>
+<tr><td>단계 예산</td><td><code>--max-turns</code></td><td>확인 필요 (지금은 시간 제한)</td><td>agent 단계 제한 (확인 필요)</td></tr>
+<tr><td>구조화 출력</td><td><code>--json-schema</code></td><td><code>--output-schema</code></td><td>확인 필요</td></tr>
+</table>
+</div>
+<p><b>모든 실험에서 고정</b>: 모든 모델 이름을 served model로(대체 모델 없음, subagent 포함), 웹 도구 끄기, 권한 확인 없이 실행, 자동 업데이트·telemetry 끄기, 세션 간 memory 끄기, 우리 sandbox.</p>
+<p><b>실험 축으로 쓰는 것</b> (우선순위, 2026-11-30): (1) harness, (2) local model이 주 실험이고, 그다음 기준 cell에서 한 축씩 (3) context 크기와 compaction, (4) 작업노트(<code>work_notes</code>), (5) thinking·reasoning, (6) subagent, (7) 시간·turn 예산. 최대 출력 token, 도구 출력 상한과 오래된 도구 출력 정리, Codex 자체 sandbox, 지시문 위치(항상 파일)는 고정한다. 자세한 근거는 <a href="experiment_design_v1.html">experiment_design_v1.html</a>과 Notion "Harness별 설정과 ablation 후보".</p>
+
+<h2 id="iface">3. Adapter 인터페이스</h2>
+<p>harness마다 다른 것은 "무엇을 마운트하고 어떻게 실행하는가", "결과를 어떻게 읽는가", "trace를 어떻게 공통 형식으로 바꾸는가" 세 가지뿐이다. 나머지(sandbox 실행, relay, host 어댑터 기동, 시간 제한, 채점)는 공통 코드가 맡는다.</p>
+<pre><code>@dataclass(frozen=True)
+class EpisodeSpec:
+    stage: str                  # "main" | "A" | "B"
+    prompt: str                 # 요청 원문, 또는 meta-prompt가 쓴 stage prompt
+    inputs: dict[str, Path]     # B: A 출력 또는 gold → /workspace/input (읽기 전용)
+    model: ModelConfig          # served name, thinking
+    harness: HarnessConfig      # 버전, context 크기, compaction, 시간·turn 예산
+    run_dir: Path
+
+class Harness(Protocol):
+    name: str
+    protocol: str               # "anthropic" | "responses" | "chat" → host 어댑터 선택
+    def plan(self, ep: EpisodeSpec) -&gt; SandboxPlan: ...      # 추가 마운트, env, argv, 설정 파일
+    def collect(self, ep_dir: Path) -&gt; HarnessResult: ...    # status, turns, usage, 고유 trace 위치
+    def events(self, ep_dir: Path) -&gt; Iterator[Event]: ...   # 공통 trace 형식으로 변환</code></pre>
+
+<h2 id="sandbox">4. Sandbox (두 stage 공통)</h2>
+<div class="scroll">
+<table>
+<tr><th>sandbox 안 경로</th><th>내용</th><th>권한</th></tr>
+<tr><td><code>/data/raw</code></td><td>raw tables</td><td>읽기 전용</td></tr>
+<tr><td><code>/workspace</code></td><td>작업 디렉터리, 결과는 <code>/workspace/output/</code></td><td>쓰기</td></tr>
+<tr><td><code>/workspace/input</code></td><td>Stage B 입력 (A 출력 또는 gold)</td><td>읽기 전용</td></tr>
+<tr><td><code>/opt/harness</code>, <code>/opt/&lt;harness&gt;</code></td><td>relay, 실행 스크립트, harness 바이너리</td><td>읽기 전용</td></tr>
+<tr><td>agent Python 환경</td><td>pandas, duckdb ...</td><td>읽기 전용</td></tr>
+<tr><td><code>/home/agent</code></td><td>새 HOME: harness 설정, 세션 기록</td><td>쓰기</td></tr>
+<tr><td><code>/run/llm</code></td><td>relay용 unix socket</td><td>쓰기</td></tr>
+<tr><td>gold table</td><td>마운트하지 않음 (마운트 경로 안에 있으면 실행 거부)</td><td>—</td></tr>
+</table>
+</div>
+<p>네트워크는 완전히 끊는다(<code>--unshare-all</code>). 바깥으로 나가는 길은 relay socket 하나뿐이라, harness가 무엇이든 모델 호출이 전부 host 어댑터를 지난다.</p>
+
+<h2 id="contract">5. Stage 계약</h2>
+<div class="scroll">
+<table>
+<tr><th></th><th>Stage A</th><th>Stage B</th></tr>
+<tr><th>입력</th><td>prompt_A, raw DB</td><td>prompt_B, raw DB, <code>/workspace/input/</code>의 <code>variables.json</code> + <code>criteria.json</code> (기본 A 출력, 옵션 gold)</td></tr>
+<tr><th>출력</th><td><code>variables.json</code>, <code>criteria.json</code>, <code>log.md</code></td><td><code>cohort.csv</code>(환자당 1행, 첫 열 ID), <code>variables.json</code>(받은 변수를 어떻게 해석했는지), <code>log.md</code></td></tr>
+<tr><th>채점</th><td>변수: M1 (LLM judge). criteria: gold criteria가 생기면</td><td>M2: 222명 confusion matrix, 변수별 fill rate. 값 채점은 나중에 추가</td></tr>
+</table>
+</div>
+<h3>criteria.json (초안, 디스커션 필요)</h3>
+<pre><code>{
+  "index_date": {"definition": "...", "source": ["surgery"]},
+  "inclusion": [{"id": "I1", "text": "...", "rule": "...", "source": ["pathology"]}],
+  "exclusion": [{"id": "E1", "text": "...", "rule": "...", "source": ["image_exam", "in_out_record"]}]
+}</code></pre>
+<p><code>text</code>는 사람이 읽는 기준, <code>rule</code>은 어떤 table의 어떤 조건으로 판정하는지. B는 이 파일을 받아 기준별로 환자를 판정하고, 판정 근거를 log에 남긴다.</p>
+
+<h2 id="config">6. Config와 실험 matrix</h2>
+<figure>
+<svg viewBox="0 0 960 236" role="img" aria-label="다섯 종류의 config가 실험 matrix로 묶이고, matrix의 cell 하나가 Slurm job 하나가 된다">
+<defs>
+  <marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+</defs>
+<rect class="box" x="20" y="10" width="200" height="34" rx="6"/><text x="120" y="32" text-anchor="middle" class="mono">task (고정)</text>
+<rect class="box" x="20" y="54" width="200" height="34" rx="6"/><text x="120" y="76" text-anchor="middle" class="mono">workflow/*.toml (고정)</text>
+<rect class="box" x="20" y="98" width="200" height="34" rx="6"/><text x="120" y="120" text-anchor="middle" class="mono">metaprompt/ (workflow가 고름)</text>
+<rect class="acc" x="20" y="142" width="200" height="34" rx="6"/><text x="120" y="164" text-anchor="middle" class="mono">harness/*.toml</text>
+<rect class="acc" x="20" y="186" width="200" height="34" rx="6"/><text x="120" y="208" text-anchor="middle" class="mono">model/*.toml</text>
+<path class="ln" d="M220,27 H270 M220,71 H270 M220,115 H270 M220,159 H270 M220,203 H270 M270,27 V203"/>
+<line class="ln" x1="270" y1="115" x2="318" y2="115" marker-end="url(#ar3)"/>
+<rect class="box" x="320" y="80" width="200" height="70" rx="8"/>
+<text x="420" y="108" text-anchor="middle" class="b">experiments/&lt;name&gt;.toml</text>
+<text x="420" y="128" text-anchor="middle" class="small">축별 값 목록 × repeats</text>
+<line class="ln" x1="520" y1="115" x2="578" y2="115" marker-end="url(#ar3)"/>
+<rect class="box" x="580" y="80" width="160" height="70" rx="8"/>
+<text x="660" y="108" text-anchor="middle" class="b">cell</text>
+<text x="660" y="128" text-anchor="middle" class="small">조합 1개 = Slurm job 1개</text>
+<line class="ln" x1="740" y1="115" x2="788" y2="115" marker-end="url(#ar3)"/>
+<rect class="box" x="790" y="80" width="160" height="70" rx="8"/>
+<text x="870" y="108" text-anchor="middle" class="mono">runs/&lt;run&gt;/</text>
+<text x="870" y="128" text-anchor="middle" class="small">stages/&lt;id&gt;/episodes/&lt;rep&gt;</text>
+</svg>
+<figcaption>파란 박스(실행 설정: harness, model)가 실험에서 바꾸는 축이다. 작업 구조(workflow와 그 prompt 출처)와 task(데이터, gold, 채점)는 주 실험의 모든 cell에서 같다.</figcaption>
+</figure>
+<pre><code># configs/workflow/vanilla.toml (기본; 출력 파일은 mode가 정한다: table, full, stage_a, stage_b)
+prompt = "request"           # 요청 원문 그대로. meta-prompt를 쓰려면 configs/metaprompt/ 이름 (예: "opus55")
+
+[[stage]]
+id = "main"
+mode = "table"               # curated_data.csv 하나. single.toml은 mode "full" (네 파일, 채점)
+
+# configs/workflow/ab.toml (논의 중)
+prompt = "request"
+[[stage]]
+id = "A"
+mode = "stage_a"
+[[stage]]
+id = "B"
+mode = "stage_b"
+inputs = { variables = "A", criteria = "A" }   # 출처는 앞 stage id 또는 "gold"</code></pre>
+<pre><code># experiments/harness_x_model.toml (주 실험)
+task = "icc_recurrence"
+workflow = "vanilla"
+harness = "claude_code"
+model = "qwen38_27b"
+repeats = 3
+
+[matrix]
+harness = ["claude_code", "codex", "opencode"]
+model = ["qwen38_27b", "gemma4_31b", "glm52"]
+# ablation은 축 하나만: "harness.work_notes" = [true], "model.thinking" = [false] ...</code></pre>
+<h3>고정하는 것과 바꾸는 것</h3>
+<div class="scroll">
+<table>
+<tr><th>모든 cell에서 고정</th><th>실험 축 (바꿔도 됨)</th></tr>
+<tr><td>raw 데이터와 gold, user query 원문, 출력 계약, 채점 코드, sandbox 정책(네트워크 없음, gold 미마운트), 작업 구조(<code>vanilla</code>: 한 세션, 요청 원문, 최종 테이블 하나), 지시문 위치(파일), 데이터 설명(기본 없음; 켜면 <code>DB_schema</code>), 반복 3회, 최대 출력 token, 도구 출력 상한, sampling, M1 judge(Qwen3.8)</td>
+<td>harness, local model(Qwen3.8, Gemma 4, GLM-5.2), 그리고 한 축씩: context와 compaction, 작업노트, thinking, subagent, 예산</td></tr>
+</table>
+</div>
+<p>Meta-prompt workflow(<code>ab_opus55</code>)에서는 반복 i가 prompt 세트 i를 쓰므로, 같은 반복 번호끼리는 harness와 모델이 달라도 같은 prompt를 받는다. 사용량(시간, GPU-hour, token, prefix cache 적중률)은 stage마다 vLLM 서버 counter로 세어 <code>workflow.json</code>에 남고, cell 요약 <code>summary.md</code>에 점수와 같이 나온다.</p>
+
+<h2 id="tree">7. 디렉터리</h2>
+<pre><code>configs/
+  workflow/     vanilla.toml (기본), single.toml, ab.toml, ab_opus55.toml, ab_gold_inputs.toml
+  harness/      claude_code.toml, codex.toml, opencode.toml
+  model/        qwen38_27b.toml, gemma4_31b.toml, glm52.toml
+  metaprompt/   opus55.toml, template.md (workflow ab_opus55가 씀)
+experiments/    harness_x_model.toml (주 실험), smoke.toml, ablation_qwen38.toml, 이전 실험 *.env
+tasks/icc_recurrence/   query, schema 설명, gold 변수, metaprompts/ (meta-prompt workflow의 저장된 prompt), gold criteria는 나중에
+src/medcurate/
+  experiment.py       실험 파일, matrix → cell
+  workflow.py         cell 하나: stage 순서, 입력 연결 (A 출력 또는 gold), stage별 사용량
+  metaprompt.py       stage prompt: 요청 원문, 또는 Opus 5.5로 한 번 생성한 세트
+  harness/            base.py + claude_code.py, codex.py, opencode.py
+  runner.py           sandbox(bwrap) 실행, episode, resume
+  sandbox/            episode*.sh, relay.py (sandbox 안에 마운트)
+  llm_proxy.py        host 어댑터: anthropic, chat
+  responses_bridge.py host 어댑터: Responses → Chat (Codex)
+  contract.py         stage별 출력 검사
+  scoring/            M1, M2, criteria 수, stage별 report, cell 요약 (cell.py)
+  events.py           공통 event 변환, failure 신호, export
+slurm/          submit.sh (matrix → cell별 job), run_workflow.sbatch, vllm.sh, judge_runs.sbatch
+serving/        serve_vllm.sh
+docs/           design.md, unified_design.html (이 문서), experiment_design_v1.html (지금 설계), baseline_workflow.html, instruction_files.html
+runs/&lt;run&gt;/   summary.md (cell), workflow.json (사용량 포함), stages/&lt;id&gt;/episodes/&lt;rep&gt;/, failures.md (metaprompt/&lt;rep&gt;/는 meta-prompt workflow일 때만)</code></pre>
+<p>Codex 관련 코드(<code>responses_bridge.py</code>, Codex 설정 생성, trace 요약)는 jgpark branch를 참조하지 않고 이 repo 안에 파일로 복사해 넣는다. clone 하나만으로 돌아가야 한다.</p>
+
+<h2 id="trace">8. Trace와 failure 분석</h2>
+<div class="scroll">
+<table>
+<tr><th>출처</th><th>내용</th><th>왜 필요한가</th></tr>
+<tr><td>host 어댑터의 모델 호출 로그</td><td>요청·응답, reasoning, 도구 호출 요청, token, 지연, HTTP 오류</td><td>harness와 무관하게 같은 형식. 세 harness를 같은 잣대로 비교하는 기준</td></tr>
+<tr><td>harness 고유 trace</td><td>도구 실행 결과, compaction, subagent, 종료 사유</td><td>모델 호출만으로 안 보이는 harness 내부 이벤트</td></tr>
+</table>
+</div>
+<p>공통 event 형식: <code>t, stage, source, kind(model_call | tool_call | tool_result | compaction | subagent | error | final), tool, cmd, tokens_in, tokens_out, latency, size</code>.</p>
+<ul>
+<li><b>자동 탐지</b>: 시간 초과, HTTP 오류, context 초과, 도구 호출 파싱 실패, 출력 계약 위반, compaction 횟수.</li>
+<li><b>Claude 보조 분석</b>: trace를 Claude가 읽고 failure 유형을 라벨링하고, 사람이 검토한다. 원본 trace를 그대로 쓴다(2026-11-26 결정). IRB 범위 확인은 디스커션 항목.</li>
+</ul>
+
+<h2 id="models">9. Local model 후보</h2>
+<div class="scroll">
+<table>
+<tr><th>모델</th><th>크기</th><th>context</th><th>라이선스</th><th>GPU</th><th>vLLM</th><th>비교 축</th></tr>
+<tr><td>Qwen3.8-27B</td><td>dense 27B (hybrid attention)</td><td>256K</td><td>Apache 2.0</td><td>2×H100</td><td>0.33.0 (이전 실험은 0.19.0)</td><td>기준</td></tr>
+<tr><td>Gemma 4 31B-it</td><td>dense 31B</td><td>256K</td><td>Apache 2.0</td><td>2×H100</td><td><code>--tool-call-parser gemma4</code></td><td>같은 크기, 다른 계열</td></tr>
+<tr><td>GLM-5.2</td><td>MoE 약 753B, active 약 40B</td><td>1M</td><td>MIT</td><td>8×H200, FP8</td><td>0.24 이상</td><td>규모 상한, coding agent용</td></tr>
+</table>
+</div>
+<p>세 모델 모두 vLLM 0.33.0 환경(<code>llm-endpoint-vllm024</code>, 2026-11-30)에서 같은 버전으로 서빙한다. 가중치는 모두 받아 revision을 고정했고, 모델마다 도구 호출, reasoning 분리, prefix cache를 확인했다. 만드는 방법과 문제는 <code>serving/README.md</code>.</p>
+
+<h2 id="road">10. 진행 순서</h2>
+<ol class="road">
+<li><span class="chip done">완료</span> Claude Code 기준 baseline: sandbox, M1/M2 채점, vLLM 서빙, Slurm 실행. GitHub clone만으로 A, B, Baseline이 도는 것 확인 (2026-11-22).</li>
+<li><span class="chip done">완료</span> 골격: workflow runner, stage 계약(<code>criteria.json</code>), meta-prompt 단계(처음엔 고정 prompt), 기존 runner를 Claude Code adapter로 옮기기, run 디렉터리 구조. Qwen3.8 + Claude Code로 A → B 한 번 돌려 확인.</li>
+<li><span class="chip done">완료</span> Codex adapter: bridge와 설정 생성 코드를 이 repo로 복사해 이식하고, 우리 sandbox(네트워크 없음, relay)에 맞춘다.</li>
+<li><span class="chip done">완료</span> OpenCode adapter: 버전 고정, 설정 파일, headless 실행, trace export.</li>
+<li><span class="chip done">완료</span> Trace 정규화와 failure 분석 도구: 자동 탐지 + Claude 분석.</li>
+<li><span class="chip done">완료</span> Meta-prompt: Claude Opus 5.5(query + schema, 템플릿 하나), task와 workflow마다 세트 3개를 한 번 만들어 저장, 모든 cell이 공유 (2026-11-27). 2026-11-30부터 선택 workflow(<code>ab_opus55</code>)로 두고 주 실험에서는 쓰지 않는다. 세트 생성은 Anthropic API key가 필요.</li>
+<li><span class="chip done">완료</span> 작업 구조와 실행 설정 분리 (2026-11-30): workflow가 stage와 prompt 출처를 정하고, 실험 축은 harness·model과 그 설정. 기본 workflow <code>single</code>(한 세션, 요청 원문, mode <code>full</code>). 출력마다 그것을 정한 stage에서 채점하는 cell 요약, vLLM counter로 세는 사용량(GPU-hour, token), 작업노트 축.</li>
+<li><span class="chip done">완료</span> 모델 추가: Gemma 4 31B, GLM-5.2 (설정·가중치, revision 고정). vLLM 0.33.0 환경 하나에서 세 모델 서빙, <code>single</code>로 모델 × harness 9 cell smoke run (2026-11-30). Claude Code가 보내는 reasoning effort는 proxy가 지워 모든 harness가 모델 기본값으로 돈다.</li>
+<li><span class="chip done">완료</span> 기본 workflow를 <code>vanilla</code>로 (2026-11-30): 최종 테이블 <code>curated_data.csv</code> 하나만 요구하고, 그 환자만 채점한다(confusion matrix, sensitivity, specificity, F1). 변수·기준 지표는 작업 구조와 중간 산출물이 정해지면 다시 붙인다.</li>
+<li><span class="chip next">다음</span> <code>vanilla</code> workflow의 GPU smoke run (Qwen3.8 × harness 3), 주 실험 <code>harness_x_model</code> 9 cell, 이어서 ablation 축을 우선순위대로 하나씩.</li>
+<li><span class="chip later">나중</span> gold criteria가 생기면 criteria 채점과 B에 gold 입력을 주는 조건.</li>
+<li><span class="chip later">나중</span> B 값 채점: cohort만이 아니라 변수 값까지.</li>
+<li><span class="chip later">나중</span> Failure 유형 분류 체계와 라벨링 절차 (Claude 1차 라벨, 사람 검토).</li>
+</ol>
+
+<h2 id="open">11. 디스커션이 필요한 것</h2>
+<ol>
+<li>Trace를 Claude가 원본 그대로 분석하는 것이 IRB(<approval-no>) 범위 안인지.</li>
+<li><code>criteria.json</code> 형식: 자연어 기준만인지, table·조건까지 적는 규칙인지. 채점 방식과 함께 정해야 한다.</li>
+<li>gold criteria를 누가, 언제 쓰나.</li>
+<li>B 값 채점 방법: 변수 종류(날짜, 수치, 범주, 자유 텍스트)별로 무엇을 맞다고 볼지.</li>
+<li>Harness 간 공정성: 각 harness의 system prompt와 도구 세트는 다르다. turn 정의도 달라서, 예산은 시간과 token으로 맞추는 안.</li>
+<li>작업 구조: A·B로 나눠 시키는 것과 meta-prompter가 필요한지 자체를 검증할지, 어떤 후보를 비교할지 (기본은 한 세션, 요청 원문. 2026-11-30).</li>
+<li>Codex 자체 sandbox: 끄고 고정했다 (모든 harness가 같은 바깥 sandbox만 씀).</li>
+<li>vLLM 업그레이드 후 Qwen3.8 기존 결과와의 비교성.</li>
+<li>Matrix 규모와 GPU 예산: cell 하나가 2×H100으로 1~5시간. ablation 축은 한 번에 하나씩.</li>
+</ol>
+</main>
+<script>
+const H = {
+  claude: ["Claude Code 2.1.296", "claude -p", "Anthropic API", "llm_proxy.py", "system 메시지 접기", "/v1/messages", "stream-json", "+ subagent 기록"],
+  codex: ["Codex CLI 0.162.1", "codex exec --json", "Responses API", "responses_bridge.py", "Responses → Chat 변환", "/v1/chat/completions", "--json 이벤트", "+ bridge 로그"],
+  opencode: ["OpenCode 1.19.5", "opencode run", "Chat API", "llm_proxy.py", "변환 없이 기록만", "/v1/chat/completions", "--format json", "+ SQLite 세션 저장소"]
+};
+const ids = ["hz-name", "hz-cmd", "hz-proto", "hz-adapter", "hz-adapter-sub", "hz-up", "hz-native", "hz-native-sub"];
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  H[b.dataset.h].forEach((v, i) => { document.getElementById(ids[i]).textContent = v; });
+}));
+document.getElementById("theme").addEventListener("click", () => {
+  const r = document.documentElement;
+  const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  r.dataset.theme = dark ? "light" : "dark";
+});
+</script>
+</body>
+</html>

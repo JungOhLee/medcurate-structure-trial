@@ -1,0 +1,8 @@
+# sha256 of the ICC recurrence extract used for the reported runs. Check: cd data/icc_recurrence && sha256sum -c ../icc_recurrence.sha256
+7d8a693edb4564a27853bb064d1aec837a288367a82018842443aea0cead7842  raw/blood_test(<approval-no>)_noname.csv
+59abfc887a1fcc4dcf0215a69545cbed4b0fed7754282720f1cbb03e566caed6  raw/BMI(<approval-no>)_noname.csv
+34fe8e45dfefe9033ce9a77f99e30e233dceac31d1bd470e85b588aabfcd211a  raw/image_exam(<approval-no>)_noname.csv
+9df7b5cac1e47fbfd54ae5cd15c2efa7af0eec9d77112cf70612781a22b00fde  raw/in_out_record(<approval-no>)_noname.csv
+6cfd064e67e2296dd38862ca234675ecabc7a9f1ec1071bd33e27ca815a9e829  raw/pathology(<approval-no>)_noname.csv
+4502b9057d9153316e4a5f4ae64df24e3107af111d100287a29127170216e100  raw/surgery(<approval-no>)_noname.csv
+0982dad658935e40935bcefc74a6fe26271d001cc3f9669e28f818920e6d6170  gold/final_clinical_data_anonymized_reviewed_merged_updated_noname.csv
