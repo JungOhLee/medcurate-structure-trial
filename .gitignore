@@ -8,8 +8,7 @@ data/*
 !data/README.md
 !data/*.sha256
 
-# Internal notes and reports: kept locally, not shared
-CLAUDE.md
+# Personal notes and reports: kept locally, not shared (CLAUDE.md is tracked: it loads AGENTS.md)
 CLAUDE.local.md
 reports/
 
@@ -35,3 +34,6 @@ dist/
 
 # Git worktrees for parallel work
 .worktrees/
+
+# Claude Code personal settings
+.claude/settings.local.json

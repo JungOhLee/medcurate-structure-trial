@@ -1,0 +1,4 @@
+# Variants of this component: versions by anyone, usable in experiments before the owner adopts them.
+# id = <base>+<author>-<slug>.<rev>. Once an experiment uses an id, its paths do not change: revise with a new .rev.
+# status: trial (the author's own) | kept (both stay; owner and PI) | adopted (became the next version) | retired
+# `ws variant new evaluation <slug> --base ev-1 --paths ...` appends an entry. Authors edit only their own entries.

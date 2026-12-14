@@ -1,0 +1,3 @@
+# Paths the data scan (ws check / hooks / ws phi-check) lets through. Each entry was reviewed by the PI.
+# Every value in the synthetic fixture is invented (patient ids SYN...); see its README.
+tests/fixtures/synthetic_task/**

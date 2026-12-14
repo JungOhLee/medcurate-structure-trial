@@ -106,7 +106,8 @@ def load_experiment(path: str | Path) -> dict:
     if unknown:
         hint = " (the prompt source is the workflow's `prompt` key now)" if "metaprompt" in unknown else ""
         raise SystemExit(f"{p.name}: unknown keys {sorted(unknown)}{hint}")
-    return {"name": p.stem, **exp}
+    # experiments/<id>/matrix.toml is named after its folder; older experiments/<name>.toml after the file
+    return {"name": p.parent.name if p.stem == "matrix" else p.stem, **exp}
 
 
 def resolve(exp: dict, overrides: dict, index: int) -> Cell:

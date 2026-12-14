@@ -1,4 +1,32 @@
-# Experiments
+# 실험
+
+실험 하나는 `experiments/<날짜>-<이름>/`의 카드(`README.md`)와 matrix 하나입니다. 새 실험은 `python3 tools/ws.py new-exp <이름> --kind run|rescore|audit`으로 만듭니다. 카드 맨 위 정보로 아래 표와 README 지도가 자동으로 만들어집니다.
+
+## 카드
+<!-- ws:cards -->
+| 실험 | 담당 | 종류 | 상태 | base epoch |
+|---|---|---|---|---|
+| [2026-11-30-qwen38-baseline](2026-11-30-qwen38-baseline/README.md) | 현준 | run | concluded | base-2026-11-30 |
+| [2026-11-26-harness-x-model](2026-11-26-harness-x-model/README.md) | 현준 | run | planned | base-2026-12-13 |
+<!-- /ws:cards -->
+
+## 카드로 아직 옮기지 않은 실험 파일
+옮길 때는 파일을 그대로 두고 카드의 `matrix:`가 그 파일을 가리키게 합니다. 파일을 옮기면 테스트와 문서의 경로가 깨집니다.
+
+<!-- ws:legacy -->
+- `experiments/A_select.env`
+- `experiments/B_extract.env`
+- `experiments/ablation_qwen38.toml`
+- `experiments/baseline.env`
+- `experiments/common.env`
+- `experiments/smoke.toml`
+- `experiments/temperature.toml`
+<!-- /ws:legacy -->
+
+---
+
+## 이전 실험 설명 (구조 개편 전 이 페이지의 내용)
+
 
 **Current experiments** are the `*.toml` files here: `qwen38_round1` (first round: Qwen3.8 with each harness, the
 base and one setting changed at a time), `harness_x_model` (three harnesses on three local models, one session with

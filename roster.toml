@@ -1,0 +1,30 @@
+# Who is who. Ids are GitHub handles. Front matter (owner:, author:), branch names (wip/<id>/..., lap/<id>/...)
+# and Approved-by: lines all use these ids. Names appear only in this file (drop it at public release).
+# git_names: author names as they appear in commits. In this trial, "[sim]" names are simulated teammates.
+
+[project]
+pi = "JungOhLee"
+# Files only the PI changes. Anyone's `ws render` may refresh their generated blocks.
+pi_paths = ["README.md", "AGENTS.md", "CLAUDE.md", "CONTRIBUTING.md", "roster.toml", "epochs.toml", ".phi-allow",
+            ".gitignore", "tools/**", "docs/decisions.md", "docs/proposals/**", "docs/open/**",
+            "experiments/README.md", "TRIAL.md", "trial/**"]
+
+[people.JungOhLee]
+name = "jungoh"
+role = "PI"
+git_names = ["JungOhLee"]
+
+[people.hyeonjun1882]
+name = "현준"
+role = "실험 뼈대 담당"
+git_names = ["현준 [sim]"]
+
+[people.jayg996]
+name = "종권"
+role = "작업 흐름·단계 정의 담당"
+git_names = ["종권 [sim]"]
+
+[people.mandiehyewon]
+name = "혜원"
+role = "평가·오류 분류 담당"
+git_names = ["혜원 [sim]"]
