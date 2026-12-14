@@ -840,7 +840,9 @@ def cmd_sync(a):
         run(["git", "init", "-q", "--bare", str(q)])
     try:
         git(q, "fetch", "-q", "--prune", ws.github, "+refs/heads/lap/*:refs/q/lap/*",
-            "+refs/heads/land/*:refs/q/land/*", "+refs/heads/main:refs/q/gh-main")
+            "+refs/heads/land/*:refs/q/land/*")
+        if git(q, "ls-remote", ws.github, "refs/heads/main").strip():
+            git(q, "fetch", "-q", ws.github, "+refs/heads/main:refs/q/gh-main")
     except SystemExit as e:
         st["errors"].append("GitHub fetch 실패")
         ws.state_path.write_text(json.dumps(st, ensure_ascii=False, indent=1))
