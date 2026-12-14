@@ -657,8 +657,9 @@ def build_status(ws: Workstation) -> str:
     alerts = []
     for r in state.get("rejected", []):
         alerts.append(f"노트북 브랜치 `{r['ref']}` 거부됨: {', '.join(r['rules'])} (격리 보관, 담당자 확인)")
-    for s in state.get("stray", []):
-        alerts.append(f"GitHub `main`에 허브에 없는 commit이 push됨 → `{s['ref']}`에 보관하고 덮어씀 ({s['when']})")
+    for ref in git(ws.hub, "for-each-ref", "--format=%(refname)", "refs/stray").split():
+        alerts.append(f"GitHub `main`에 허브에 없는 commit이 push됨 → `{ref}`에 보관하고 덮어씀 "
+                      f"(PI가 확인 후 `land/`로 다시 올리거나 버리고, ref를 지움)")
     for n in state.get("needs_owner", []):
         alerts.append(f"`{n['ref']}` 자동 병합 보류: 담당자 승인 필요 ({', '.join(n['rules'])})")
     for n in state.get("needs_rebase", []):
@@ -838,7 +839,7 @@ def parse_rejects(stderr: str) -> list[str]:
 def cmd_sync(a):
     ws = need_ws()
     st = {"last_sync": now(), "imported": [], "rejected": [], "landed": [], "needs_owner": [], "needs_rebase": [],
-          "stray": ws.state().get("stray", []), "errors": []}
+          "stray": [], "errors": []}
     q = ws.quarantine
     if not q.exists():
         run(["git", "init", "-q", "--bare", str(q)])
@@ -905,7 +906,7 @@ def cmd_sync(a):
         st["landed"].append(ref)
         ws.log(f"land {ref} -> main {new[:7]}")
         git(ws.hub, "update-ref", "-d", f"refs/heads/{ref}")
-        run(["git", "push", "-q", ws.github, f":refs/heads/{ref}"], check=False)
+        run(["git", "-C", str(ws.hub), "push", "-q", ws.github, f":refs/heads/{ref}"], check=False)
 
     # 3. stray commits pushed straight to GitHub main
     gh = git(q, "rev-parse", "-q", "--verify", "refs/q/gh-main", check=False).strip()
