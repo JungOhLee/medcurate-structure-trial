@@ -2,7 +2,7 @@
 id: 2026-12-14-maintable-rescore-pinned
 title: 표 단위 평가 비교 (commit 고정 후보 방식)
 owner: jayg996
-status: planned
+status: dropped
 kind: rescore
 question: 표 단위 평가를 더하면 환자 단위 채점에서 보이지 않던 실패가 보이나?
 base_epoch: base-2026-11-30
@@ -16,6 +16,8 @@ created: 2026-12-14
 
 # 표 단위 평가 비교 (commit 고정 후보 방식)
 
+> **비교용 카드입니다.** 실제 재채점은 한 번뿐이고, 방식 1 카드([2026-12-14-maintable-rescore](../2026-12-14-maintable-rescore/README.md))에 기록했습니다. 그래서 상태를 `dropped`로 두었습니다.
+>
 > 수정본 방식 2(commit 고정 후보)의 예시입니다. 같은 코드를 `candidate/` ref와 commit으로 가리킵니다. 비교 대상은 [trial/variant-choice.md](../../trial/variant-choice.md)에 있습니다.
 
 ## 질문과 이유
