@@ -169,7 +169,9 @@ def to_markdown(s: dict) -> str:
     lines = [f"# {s['run']} ({s['task']}, mode {mode})", "",
              f"Gold: {g['n_final_cohort']} patients in the final cohort ({g['n_rows']} rows, {g['n_excluded']} "
              f"excluded), {g['n_gold_variables']} reference variables. Episodes: {s['n_episodes']}.", "",
-             "## Summary (mean ± SD over episodes)", "", "| metric | precision | recall | F1 |", "|---|---|---|---|"]
+             "## Summary (mean ± SD over episodes)", "",
+             "Table-level scores, if any, are in table_evaluation.md (bin/evaluate).", "",
+             "| metric | precision | recall | F1 |", "|---|---|---|---|"]
     if s.get("m2"):
         lines.append(f"| M2 cohort | {fmt(s['m2']['precision'])} | {fmt(s['m2']['recall'])} | {fmt(s['m2']['f1'])} |")
         ref = s.get("m2_include_all")
