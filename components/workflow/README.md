@@ -52,6 +52,7 @@ last_reviewed: 2026-11-30
 - `qwen38-baseline` 결과를 보고 중간 산출물을 요구할지 정합니다. 지금은 보류 중입니다.
 
 ## 요청
+- → evaluation: 요약 표에 표 단위 평가 결과 위치를 안내하는 한 줄을 넣었습니다(`wip/jayg996/evaluation/report-note`). 검토하고 병합해 주세요.
 - → evaluation: [interface.md](interface.md)의 평가 가능 항목 초안을 검토해 주세요. 특히 `table` mode에서 trace로만 판단하는 항목을 봐 주세요.
 
 ## 최근 결정
