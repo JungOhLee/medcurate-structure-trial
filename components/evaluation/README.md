@@ -15,7 +15,7 @@ paths:
   - tests/test_variables.py
 provides: ["채점 명령과 결과 형식: summary.json의 scores", "오류 분류 코드"]
 consumes: ["workflow >= wf-1: 채점 대상과 평가 가능 항목", "skeleton >= sk-1: 실행 기록, trace 이벤트"]
-last_reviewed: 2026-11-30
+last_reviewed: 2026-12-14
 ---
 
 # 평가 · 오류 분류 (evaluation)
@@ -25,7 +25,7 @@ last_reviewed: 2026-11-30
 - 실패를 어떻게 세고 분류하나: 성공 기준, 범주, 심각도, stage별 내용 실패, context loss.
 - 여러 에피소드를 어떻게 묶어 보고하나: 분모, 두 가지 평균, 비교 규칙. 보고 규칙 초안은 PI 담당입니다([docs/proposals/reporting.md](../../docs/proposals/reporting.md)).
 
-## 지금 (2026-11-30 기준)
+## 지금 (2026-12-14 기준)
 - **ev-1**: `vanilla`는 환자 단위로만 채점합니다.
   - 출력 표의 환자 ID를 gold cohort와 비교해 confusion matrix, sensitivity, specificity, F1을 냅니다.
   - 변수·기준 채점(LLM judge)은 workflow가 정해질 때까지 쓰지 않습니다.
@@ -38,6 +38,7 @@ last_reviewed: 2026-11-30
 ## 다음
 - 오류 분류 초안을 합의한 뒤, 분류 코드를 넣은 버전을 `ev-2` 후보로 둡니다.
 - 표 단위 평가를 채택할지 정합니다. 같은 저장 run에 `ev-1`과 변형본을 나란히 재채점한 결과를 보고 판단합니다.
+- (sim) 종권의 재채점 카드(`maintable-rescore`)에서 비교할 지표를 정해 카드에 적습니다.
 
 ## 요청
 - → skeleton: `events.py` 실패 신호의 id를 오류 분류 코드와 맞춰 주세요. 신호 이름이 바뀌면 이미 채점한 run을 재채점해야 합니다.
