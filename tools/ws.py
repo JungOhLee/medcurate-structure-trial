@@ -720,7 +720,9 @@ def build_status(ws: Workstation) -> str:
         for line in section(c["_body"], "요청"):
             m = re.match(r"→\s*(\S+?):\s*(.*)", line)
             if m:
-                rows.append([c.get("title", cid), m.group(1), m.group(2)])
+                target = model.components.get(m.group(1), {}).get("title", m.group(1))
+                text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(2))  # links are relative to the page
+                rows.append([c.get("title", cid), target, text])
     L += ["## 열린 요청", "", table(rows, ["보낸 곳", "받는 곳", "내용"]) if rows else "_없음_", ""]
 
     dec = []
@@ -730,7 +732,8 @@ def build_status(ws: Workstation) -> str:
             if m:
                 dec.append((m.group(1), f.split("/")[1] if f.startswith("components/") else "프로젝트", m.group(2)))
     dec.sort(reverse=True)
-    L += ["## 최근 결정", "", table([[d, w, t[:110]] for d, w, t in dec[:8]], ["날짜", "어디", "결정"]), ""]
+    short = lambda t: t if len(t) <= 140 else t[:139] + "…"
+    L += ["## 최근 결정", "", table([[d, w, short(t)] for d, w, t in dec[:8]], ["날짜", "어디", "결정"]), ""]
 
     L += ["## 동기화", "",
           f"- 마지막 동기화: {state.get('last_sync', '없음')}",
