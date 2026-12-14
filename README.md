@@ -17,7 +17,7 @@
 |---|---|---|---|---|---|
 | [실험 뼈대 (skeleton)](components/skeleton/README.md) | 에피소드를 어떻게 돌리나. harness, sandbox, 모델 serving, 실험 matrix와 cell, 실행 기록 | 현준 | `sk-2` | active | 2026-12-13 |
 | [작업 흐름 · 단계 정의 (workflow)](components/workflow/README.md) | 과제의 일반 작업 흐름(stage · mode · structure)과 그에 따른 평가 가능 항목 목록, 에이전트가 받는 문서 | 종권 | `wf-1` | active | 2026-11-30 |
-| [평가 · 오류 분류 (evaluation)](components/evaluation/README.md) | 채점 방법, 오류 분류 체계, 보고 방식(지표, 분모, 평균) | 혜원 | `ev-1` | active | 2026-11-30 |
+| [평가 · 오류 분류 (evaluation)](components/evaluation/README.md) | 채점 방법, 오류 분류 체계, 보고 방식(지표, 분모, 평균) | 혜원 | `ev-1` | active | 2026-12-14 |
 <!-- /ws:components -->
 
 ## 실험

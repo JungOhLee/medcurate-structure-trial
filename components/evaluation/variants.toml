@@ -2,3 +2,13 @@
 # id = <base>+<author>-<slug>.<rev>. Once an experiment uses an id, its paths do not change: revise with a new .rev.
 # status: trial (the author's own) | kept (both stay; owner and PI) | adopted (became the next version) | retired
 # `ws variant new evaluation <slug> --base ev-1 --paths ...` appends an entry. Authors edit only their own entries.
+
+[[variant]]
+id = "ev-1+jayg996-maintable.1"
+base = "ev-1"
+author = "jayg996"
+status = "trial"
+created = "2026-12-14"
+paths = ["src/medcurate/evaluation/", "bin/evaluate", "slurm/evaluate_tables.sbatch", "docs/table_evaluation.md", "src/medcurate/templates/table_evaluation.html", "tests/test_table_*.py"]
+entry = "bin/evaluate"
+reason = "\ud45c \ub2e8\uc704 \ud3c9\uac00 \ucd94\uac00: \uc5d0\uc774\uc804\ud2b8 \uc5f4\uc744 gold \ubcc0\uc218\uc5d0 \ub9de\ucd94\uace0 \uac12\uae4c\uc9c0 \ucc44\uc810 (PR #16)"
